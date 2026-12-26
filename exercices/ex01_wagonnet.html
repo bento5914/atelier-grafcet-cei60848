@@ -1,0 +1,4502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier GRAFCET — ex01_wagonnet</title>
+  <style>
+/* Atelier GRAFCET CEI 60848 — Thème clair académique / industriel, 100% autonome (0 CDN) */
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  height: 100%;
+}
+
+/* En-tête global */
+.app-header {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 3px solid var(--primary);
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.app-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.app-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-ex-select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Boutons standards */
+.g7-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.g7-btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #64748b; }
+.g7-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.g7-btn-sm { padding: 4px 8px; font-size: 12px; }
+.g7-btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.g7-btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+.g7-btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.g7-btn-success:hover:not(:disabled) { background: #166534; }
+.g7-btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+.g7-btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.g7-btn-header { background: #1e293b; color: #f8fafc; border-color: #475569; }
+.g7-btn-header:hover:not(:disabled) { background: #334155; }
+
+/* Barre de simulation */
+.sim-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sim-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sim-status-pill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #334155;
+}
+.sim-status-pill.is-running { background: var(--success-soft); color: var(--success); }
+.sim-status-pill.is-error { background: var(--danger-soft); color: var(--danger); }
+.sim-status-pill.is-au { background: #dc2626; color: #fff; }
+
+/* Onglets mobiles (masqués sur desktop) */
+.mobile-tabs {
+  display: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-tab-btn {
+  flex: 1;
+  padding: 10px 6px;
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.mobile-tab-btn.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Grille principale PC 50/50 */
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.card-header {
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.card-body { padding: 12px; }
+
+/* Pupitre standardisé DCY / AT / AU / Test Manuel */
+.pupitre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #e2e8f0;
+  border-top: 1px solid var(--border);
+}
+.pupitre-btn {
+  min-width: 78px;
+  height: 40px;
+  border-radius: 6px;
+  border: 2px solid #334155;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.btn-dcy { background: #16a34a; color: #fff; border-color: #14532d; }
+.btn-dcy:active, .btn-dcy.is-pressed { background: #15803d; transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+.btn-at { background: #475569; color: #fff; border-color: #1e293b; }
+.btn-at:active, .btn-at.is-pressed { background: #334155; }
+.btn-au {
+  background: #dc2626;
+  color: #fff;
+  border: 3px solid #fef08a;
+  border-radius: 99px;
+  padding: 0 14px;
+}
+.btn-au.is-latched {
+  background: #991b1b;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+}
+
+.manual-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  background: var(--surface);
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+.manual-bar {
+  background: var(--warn-soft);
+  border-top: 1px solid #f59e0b;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.manual-out-btn {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid #b45309;
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.manual-out-btn.is-on {
+  background: #d97706;
+  color: #fff;
+}
+
+/* Alerte anomalie physique PO */
+.po-alert {
+  padding: 8px 12px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-top: 1px solid #fca5a5;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Onglets secondaires (Énoncé / Table E/S / Journal) */
+.sub-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.sub-tab-btn {
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.sub-tab-btn.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--surface);
+}
+
+/* Table E/S CEI 61131-3 */
+.io-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.io-table th, .io-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: left;
+}
+.io-table th { background: var(--surface-alt); font-weight: 700; }
+.io-code { font-family: var(--font-mono); font-weight: 700; }
+.io-led {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  border: 1px solid #64748b;
+}
+.io-led.is-on { background: #16a34a; border-color: #14532d; }
+
+/* Journal des événements */
+.event-log {
+  max-height: 180px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.log-line { padding: 2px 6px; border-radius: 4px; background: var(--surface-alt); }
+.log-line.is-err { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+
+/* Éditeur GRAFCET */
+.g7-grafcet-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 0;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+.g7-gtab {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #e2e8f0;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.g7-gtab.is-active { background: var(--surface); color: var(--primary); }
+.g7-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+.g7-loop-banner {
+  background: var(--warn-soft);
+  color: var(--warn);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-bottom: 1px solid #f59e0b;
+}
+.g7-canvas-wrap {
+  min-height: 300px;
+  max-height: 460px;
+  overflow: auto;
+  background: #ffffff;
+  background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.g7-svg { display: block; }
+.g7-step-group, .g7-transition-group { cursor: pointer; }
+.g7-step-num { font-family: var(--font-mono); font-size: 14px; font-weight: 800; fill: #0f172a; }
+.g7-action-text { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+.g7-receptivity-text { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+
+.g7-inspector {
+  border-top: 2px solid var(--border);
+  padding: 10px 12px;
+  background: var(--surface-alt);
+}
+.g7-inspector-head { margin-bottom: 6px; font-size: 13px; color: var(--primary); }
+.g7-muted { color: var(--text-muted); font-size: 12px; margin: 4px 0; }
+.g7-action-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.g7-action-chip {
+  background: var(--primary-soft);
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.g7-chip-del {
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.g7-pal-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 6px 0 4px; }
+.g7-palette { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.g7-pal-btn {
+  padding: 5px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.g7-pal-in { border-color: #3b82f6; color: #1d4ed8; }
+.g7-pal-in:hover { background: var(--primary-soft); }
+.g7-pal-out { border-color: #0d9488; color: #0f766e; }
+.g7-pal-out.is-on { background: #0d9488; color: #fff; }
+.g7-pal-op { border-color: #64748b; background: #f1f5f9; }
+.g7-rec-row { display: flex; gap: 6px; margin-bottom: 4px; }
+.g7-rec-input {
+  flex: 1;
+  padding: 7px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.g7-rec-status { font-size: 11.5px; font-weight: 600; margin-bottom: 6px; }
+.g7-rec-status.is-ok { color: var(--success); }
+.g7-rec-status.is-err { color: var(--danger); }
+
+/* Modales (QCM bloquant & Identification e-mail) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+.modal-box {
+  background: var(--surface);
+  border-radius: 10px;
+  max-width: 660px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+}
+.modal-head {
+  background: #0f172a;
+  color: #fff;
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.modal-body { padding: 16px 18px; }
+.qcm-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--surface-alt);
+}
+.qcm-q { font-weight: 700; margin-bottom: 8px; }
+.qcm-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.qcm-opt:hover { background: #e2e8f0; }
+.qcm-feedback {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.qcm-feedback.is-ok { background: var(--success-soft); color: var(--success); }
+.qcm-feedback.is-err { background: var(--danger-soft); color: var(--danger); }
+
+/* Responsive Tablette / Smartphone + PiP */
+.pip-po { display: none; }
+
+@media (max-width: 960px) {
+  .mobile-tabs { display: flex; }
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 8px;
+  }
+  .col-left, .col-editor { display: none; }
+  body[data-mobile-tab="po"] .col-left { display: block; }
+  body[data-mobile-tab="grafcet"] .col-editor { display: block; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+// Configuration globale de la suite GRAFCET (CEI 60848)
+// Modifiez ces paramètres avant de lancer `node build.js` pour Moodle.
+(function (global) {
+  'use strict';
+  global.GRAFCET_CONFIG = {
+    // Sel cryptographique fixe propre à votre cours (doit être identique dans l'outil de réconciliation enseignant)
+    SALT: 'GRAFCET-CEI60848-COURS-2026-CHANGEZ-MOI',
+    // Domaine e-mail universitaire autorisé (ex: '@uphf.fr'). Laisser vide '' pour autoriser tout e-mail valide.
+    ALLOWED_EMAIL_DOMAIN: '',
+    // Titre affiché dans l'en-tête
+    APP_TITLE: 'Atelier GRAFCET — CEI 60848',
+    // Version du format de fichier
+    FORMAT_VERSION: '1.0'
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Parseur et évaluateur d'expressions strictement conforme à la norme CEI 60848
+// Zéro eval() / zéro new Function() -> 100% compatible CSP stricte Moodle
+(function (global) {
+  'use strict';
+
+  /**
+   * Parse une durée normative CEI 60848 (ex: "15s", "2.5s", "500ms", "1m") en secondes.
+   */
+  function parseDurationSeconds(str) {
+    var m = /^\s*(\d+(?:[.,]\d+)?)\s*(ms|s|m|min)\s*$/i.exec(str);
+    if (!m) return NaN;
+    var val = parseFloat(m[1].replace(',', '.'));
+    var unit = m[2].toLowerCase();
+    if (unit === 'ms') return val / 1000;
+    if (unit === 'm' || unit === 'min') return val * 60;
+    return val;
+  }
+
+  /**
+   * Tokeniseur CEI 60848 :
+   * Opérateurs logiques : • (ou . ou *), +, / (négation), ↑, ↓
+   * Comparaisons : =, ≠ (ou !=), <, >, ≤ (ou <=), ≥ (ou >=)
+   * Arithmétique (dans [ ... ] ou affectation :=) : +, -, *, /
+   * Temporisations : t1/Xi ou t1/Xi/t2 (ex: 15s/X4, 2s/X10/3s)
+   * Parenthèses / crochets : ( ) [ ]
+   */
+  function tokenize(expr) {
+    var tokens = [];
+    var s = (expr || '').trim();
+    var i = 0;
+    var len = s.length;
+
+    while (i < len) {
+      var ch = s[i];
+      if (/\s/.test(ch)) {
+        i++;
+        continue;
+      }
+
+      // Temporisation CEI 60848 : t1/Xi(/t2)?
+      var rest = s.slice(i);
+      var timerMatch = /^(\d+(?:[.,]\d+)?(?:ms|s|min|m))\/X(\d+)(?:\/(\d+(?:[.,]\d+)?(?:ms|s|min|m)))?(?![A-Za-z0-9_])/i.exec(rest);
+      if (timerMatch) {
+        tokens.push({
+          type: 'TIMER',
+          t1: parseDurationSeconds(timerMatch[1]),
+          stepId: timerMatch[2],
+          t2: timerMatch[3] ? parseDurationSeconds(timerMatch[3]) : 0,
+          raw: timerMatch[0]
+        });
+        i += timerMatch[0].length;
+        continue;
+      }
+
+      // Opérateurs à 2 caractères
+      var two = s.slice(i, i + 2);
+      if (two === '!=' || two === '<>' || two === '<=' || two === '>=' || two === ':=') {
+        tokens.push({ type: 'OP', value: two });
+        i += 2;
+        continue;
+      }
+
+      // Opérateurs Unicode & 1 caractère
+      if (ch === '•' || ch === '·' || ch === '.' || ch === '*') {
+        tokens.push({ type: 'AND', value: '•' });
+        i++;
+        continue;
+      }
+      if (ch === '+') {
+        tokens.push({ type: 'PLUS', value: '+' });
+        i++;
+        continue;
+      }
+      if (ch === '-') {
+        tokens.push({ type: 'MINUS', value: '-' });
+        i++;
+        continue;
+      }
+      if (ch === '/') {
+        tokens.push({ type: 'NOT', value: '/' });
+        i++;
+        continue;
+      }
+      if (ch === '↑') {
+        tokens.push({ type: 'EDGE_UP', value: '↑' });
+        i++;
+        continue;
+      }
+      if (ch === '↓') {
+        tokens.push({ type: 'EDGE_DOWN', value: '↓' });
+        i++;
+        continue;
+      }
+      if (ch === '=' || ch === '≠' || ch === '<' || ch === '>' || ch === '≤' || ch === '≥') {
+        var norm = ch;
+        if (ch === '≠') norm = '!=';
+        if (ch === '≤') norm = '<=';
+        if (ch === '≥') norm = '>=';
+        tokens.push({ type: 'OP', value: norm });
+        i++;
+        continue;
+      }
+      if (ch === '(' || ch === ')' || ch === '[' || ch === ']') {
+        tokens.push({ type: ch, value: ch });
+        i++;
+        continue;
+      }
+
+      // Nombre (entier ou décimal)
+      var numMatch = /^\d+(?:\.\d+)?/.exec(rest);
+      if (numMatch) {
+        // Vérifier que ce n'est pas un identifiant commençant par un chiffre comme 1s0, 1D+, 2s1
+        var identAfterNum = /^[0-9]+[A-Za-z_][A-Za-z0-9_+-]*/.exec(rest);
+        if (identAfterNum) {
+          tokens.push({ type: 'IDENT', value: identAfterNum[0] });
+          i += identAfterNum[0].length;
+        } else {
+          tokens.push({ type: 'NUMBER', value: parseFloat(numMatch[0]) });
+          i += numMatch[0].length;
+        }
+        continue;
+      }
+
+      // Identifiant (capteur, variable d'étape Xi, variable interne)
+      var idMatch = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);
+      if (idMatch) {
+        tokens.push({ type: 'IDENT', value: idMatch[0] });
+        i += idMatch[0].length;
+        continue;
+      }
+
+      throw new Error('Symbole non reconnu dans l\'expression : "' + ch + '"');
+    }
+
+    return tokens;
+  }
+
+  /**
+   * Évalue une expression booléenne CEI 60848 (réceptivité ou condition d'action).
+   * ctx = {
+   *   inputs: { S1: true, ... },
+   *   prevInputs: { S1: false, ... },
+   *   steps: { "0": true, "1": false, ... },
+   *   prevSteps: { "0": false, ... },
+   *   stepTimers: { "4": 15.2, ... },
+   *   stepInactiveTimers: { "4": 0, ... },
+   *   vars: { NIV: 2, CIBLE: 3, ... },
+   *   prevVars: { NIV: 1, ... }
+   * }
+   */
+  function evaluateBoolean(expr, ctx) {
+    var trimmed = (expr || '').trim();
+    if (trimmed === '' || trimmed === '1') return true;
+    if (trimmed === '0') return false;
+
+    var tokens = tokenize(trimmed);
+    var pos = 0;
+
+    function peek() {
+      return pos < tokens.length ? tokens[pos] : null;
+    }
+    function consume() {
+      return tokens[pos++];
+    }
+
+    function readVarBool(name, usePrev) {
+      // Variable d'étape Xi (ex: X0, X12)
+      var xm = /^X(\d+)$/.exec(name);
+      if (xm) {
+        var map = usePrev ? ctx.prevSteps : ctx.steps;
+        return !!(map && map[xm[1]]);
+      }
+      var inMap = usePrev ? ctx.prevInputs : ctx.inputs;
+      if (inMap && Object.prototype.hasOwnProperty.call(inMap, name)) {
+        return !!inMap[name];
+      }
+      var vMap = usePrev ? ctx.prevVars : ctx.vars;
+      if (vMap && Object.prototype.hasOwnProperty.call(vMap, name)) {
+        return !!vMap[name];
+      }
+      return false;
+    }
+
+    function readVarNum(name) {
+      var xm = /^X(\d+)$/.exec(name);
+      if (xm) {
+        return (ctx.steps && ctx.steps[xm[1]]) ? 1 : 0;
+      }
+      if (ctx.vars && Object.prototype.hasOwnProperty.call(ctx.vars, name)) {
+        return Number(ctx.vars[name]) || 0;
+      }
+      if (ctx.inputs && Object.prototype.hasOwnProperty.call(ctx.inputs, name)) {
+        return ctx.inputs[name] ? 1 : 0;
+      }
+      return 0;
+    }
+
+    // Détecte si les prochains tokens dans un bloc [...] ou (...) forment une comparaison numérique
+    function isComparisonAhead() {
+      var depth = 0;
+      for (var k = pos; k < tokens.length; k++) {
+        var t = tokens[k];
+        if (t.type === '(' || t.type === '[') depth++;
+        else if (t.type === ')' || t.type === ']') {
+          if (depth === 0) return false;
+          depth--;
+        } else if (depth === 0 && t.type === 'OP' &&
+          (t.value === '=' || t.value === '!=' || t.value === '<' || t.value === '>' || t.value === '<=' || t.value === '>=')) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Arithmétique (pour comparaisons [P1 + P2 > 0], [NIV < CIBLE], [MEMO ≠ -1])
+    function parseArithExpr() {
+      var left = parseArithTerm();
+      while (peek() && (peek().type === 'PLUS' || peek().type === 'MINUS')) {
+        var op = consume();
+        var right = parseArithTerm();
+        left = op.type === 'PLUS' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseArithTerm() {
+      var t = peek();
+      if (!t) throw new Error('Expression arithmétique incomplète');
+      if (t.type === 'MINUS') {
+        consume();
+        return -parseArithTerm();
+      }
+      if (t.type === 'PLUS') {
+        consume();
+        return parseArithTerm();
+      }
+      if (t.type === 'NUMBER') {
+        consume();
+        return t.value;
+      }
+      if (t.type === 'IDENT') {
+        consume();
+        return readVarNum(t.value);
+      }
+      if (t.type === '(') {
+        consume();
+        var v = parseArithExpr();
+        if (!peek() || peek().type !== ')') throw new Error('Parenthèse fermante manquante');
+        consume();
+        return v;
+      }
+      throw new Error('Terme arithmétique inattendu : ' + t.value);
+    }
+
+    function parseComparison() {
+      var left = parseArithExpr();
+      var op = consume();
+      if (!op || op.type !== 'OP') throw new Error('Opérateur de comparaison attendu');
+      var right = parseArithExpr();
+      switch (op.value) {
+        case '=': return left === right;
+        case '!=': return left !== right;
+        case '<': return left < right;
+        case '>': return left > right;
+        case '<=': return left <= right;
+        case '>=': return left >= right;
+        default: throw new Error('Opérateur inconnu : ' + op.value);
+      }
+    }
+
+    // Booléen : OR (+) -> AND (•) -> UNARY (/, ↑, ↓) -> PRIMARY
+    function parseOr() {
+      var left = parseAnd();
+      while (peek() && peek().type === 'PLUS') {
+        consume();
+        var right = parseAnd();
+        left = left || right;
+      }
+      return left;
+    }
+
+    function parseAnd() {
+      var left = parseUnary();
+      while (peek() && peek().type === 'AND') {
+        consume();
+        var right = parseUnary();
+        left = left && right;
+      }
+      return left;
+    }
+
+    function parseUnary() {
+      var t = peek();
+      if (!t) throw new Error('Expression incomplète');
+      if (t.type === 'NOT') {
+        consume();
+        return !parseUnary();
+      }
+      if (t.type === 'EDGE_UP') {
+        consume();
+        return evalEdge(true);
+      }
+      if (t.type === 'EDGE_DOWN') {
+        consume();
+        return evalEdge(false);
+      }
+      return parsePrimary();
+    }
+
+    function evalEdge(isRising) {
+      var t = peek();
+      if (!t) throw new Error('Opérande attendu après front ' + (isRising ? '↑' : '↓'));
+      if (t.type === 'IDENT') {
+        consume();
+        var cur = readVarBool(t.value, false);
+        var prev = readVarBool(t.value, true);
+        return isRising ? (cur && !prev) : (!cur && prev);
+      }
+      if (t.type === '(' || t.type === '[') {
+        // Front sur une sous-expression
+        var savedPos = pos;
+        var curVal = parsePrimary();
+        // Re-évaluer avec l'état précédent
+        var prevCtx = {
+          inputs: ctx.prevInputs,
+          prevInputs: ctx.prevInputs,
+          steps: ctx.prevSteps,
+          prevSteps: ctx.prevSteps,
+          stepTimers: ctx.stepTimers,
+          stepInactiveTimers: ctx.stepInactiveTimers,
+          vars: ctx.prevVars || ctx.vars,
+          prevVars: ctx.prevVars || ctx.vars
+        };
+        var endPos = pos;
+        var subTokens = tokens.slice(savedPos, endPos);
+        var subStr = subTokens.map(function (tk) { return tk.raw || tk.value; }).join(' ');
+        var prevVal = evaluateBoolean(subStr, prevCtx);
+        return isRising ? (curVal && !prevVal) : (!curVal && prevVal);
+      }
+      throw new Error('Opérande invalide pour un front');
+    }
+
+    function parsePrimary() {
+      var t = peek();
+      if (!t) throw new Error('Expression incomplète');
+
+      if (t.type === 'TIMER') {
+        consume();
+        var active = !!(ctx.steps && ctx.steps[t.stepId]);
+        var tActive = (ctx.stepTimers && ctx.stepTimers[t.stepId]) || 0;
+        var tInactive = (ctx.stepInactiveTimers && ctx.stepInactiveTimers[t.stepId]) || 0;
+        if (t.t2 > 0) {
+          // Syntaxe complète t1/Xi/t2 : vrai après t1 d'activité, reste vrai jusqu'à t2 d'inactivité
+          if (active) return tActive >= t.t1 - 1e-6;
+          return tInactive < t.t2 - 1e-6 && tActive >= t.t1 - 1e-6;
+        }
+        return active && (tActive >= t.t1 - 1e-6);
+      }
+
+      if (t.type === 'NUMBER') {
+        consume();
+        return t.value !== 0;
+      }
+
+      if (t.type === 'IDENT') {
+        consume();
+        return readVarBool(t.value, false);
+      }
+
+      if (t.type === '[') {
+        consume();
+        var val = isComparisonAhead() ? parseComparison() : parseOr();
+        if (!peek() || peek().type !== ']') throw new Error('Crochet fermant "]" manquant');
+        consume();
+        return val;
+      }
+
+      if (t.type === '(') {
+        consume();
+        var val2 = isComparisonAhead() ? parseComparison() : parseOr();
+        if (!peek() || peek().type !== ')') throw new Error('Parenthèse fermante ")" manquante');
+        consume();
+        return val2;
+      }
+
+      throw new Error('Élément inattendu : "' + t.value + '"');
+    }
+
+    var result = isComparisonAhead() ? parseComparison() : parseOr();
+    if (pos < tokens.length) {
+      throw new Error('Fin d\'expression inattendue près de "' + tokens[pos].value + '"');
+    }
+    return !!result;
+  }
+
+  /**
+   * Évalue une affectation mémorisée CEI 60848 : ex "NIV := NIV + 1" ou "P6 := P5"
+   * Retourne { varName, value } ou null si ce n'est pas une affectation.
+   */
+  function evaluateAssignment(expr, ctx) {
+    var parts = (expr || '').split(':=');
+    if (parts.length !== 2) return null;
+    var varName = parts[0].trim();
+    var rhs = parts[1].trim();
+    var tokens = tokenize(rhs);
+    var pos = 0;
+
+    function peek() { return pos < tokens.length ? tokens[pos] : null; }
+    function consume() { return tokens[pos++]; }
+    function readNum(name) {
+      if (ctx.vars && Object.prototype.hasOwnProperty.call(ctx.vars, name)) {
+        return Number(ctx.vars[name]) || 0;
+      }
+      if (ctx.inputs && Object.prototype.hasOwnProperty.call(ctx.inputs, name)) {
+        return ctx.inputs[name] ? 1 : 0;
+      }
+      return 0;
+    }
+    function parseAdd() {
+      var l = parseAtom();
+      while (peek() && (peek().type === 'PLUS' || peek().type === 'MINUS')) {
+        var op = consume();
+        var r = parseAtom();
+        l = op.type === 'PLUS' ? l + r : l - r;
+      }
+      return l;
+    }
+    function parseAtom() {
+      var t = peek();
+      if (!t) throw new Error('Affectation incomplète');
+      if (t.type === 'MINUS') { consume(); return -parseAtom(); }
+      if (t.type === 'NUMBER') { consume(); return t.value; }
+      if (t.type === 'IDENT') { consume(); return readNum(t.value); }
+      if (t.type === '(') {
+        consume();
+        var v = parseAdd();
+        if (peek() && peek().type === ')') consume();
+        return v;
+      }
+      throw new Error('Terme invalide dans affectation : ' + t.value);
+    }
+
+    var value = parseAdd();
+    return { varName: varName, value: value };
+  }
+
+  /**
+   * Valide la syntaxe d'une réceptivité et renvoie { ok: true } ou { ok: false, error: "..." }
+   */
+  function validateReceptivity(expr) {
+    try {
+      evaluateBoolean(expr, {
+        inputs: {}, prevInputs: {}, steps: {}, prevSteps: {},
+        stepTimers: {}, stepInactiveTimers: {}, vars: {}, prevVars: {}
+      });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  }
+
+  global.IEC60848Parser = {
+    tokenize: tokenize,
+    parseDurationSeconds: parseDurationSeconds,
+    evaluateBoolean: evaluateBoolean,
+    evaluateAssignment: evaluateAssignment,
+    validateReceptivity: validateReceptivity
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Moteur d'exécution synchrone à recherche de stabilité — Norme CEI 60848
+// Règles 1 à 5 strictes, multi-GRAFCET, forçage, encapsulation, actions continues/conditionnelles/D/L/mémorisées
+(function (global) {
+  'use strict';
+
+  var MAX_STABILITY_ITERATIONS = 100;
+
+  function cloneMap(obj) {
+    var res = {};
+    if (!obj) return res;
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      res[keys[i]] = obj[keys[i]];
+    }
+    return res;
+  }
+
+  /**
+   * Parse un ordre de forçage CEI 60848 : G1{10}, G1{10,20}, G1{}, G1{*}, G1{INIT}
+   */
+  function parseForcing(str) {
+    var m = /^\s*([A-Za-z0-9_]+)\s*\{\s*([^}]*)\s*\}\s*$/.exec(str || '');
+    if (!m) return null;
+    var grafcetId = m[1];
+    var body = m[2].trim();
+    if (body === '') return { grafcetId: grafcetId, mode: 'EMPTY', steps: [] };
+    if (body === '*') return { grafcetId: grafcetId, mode: 'FREEZE', steps: [] };
+    if (body.toUpperCase() === 'INIT') return { grafcetId: grafcetId, mode: 'INIT', steps: [] };
+    var steps = body.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    return { grafcetId: grafcetId, mode: 'SET', steps: steps };
+  }
+
+  function GrafcetEngine(doc) {
+    this.doc = null;
+    this.activeSteps = {};        // { stepId: true/false }
+    this.prevActiveSteps = {};    // pour fronts sur Xi
+    this.stepTimers = {};         // temps d'activité continu (en s)
+    this.stepInactiveTimers = {}; // temps d'inactivité (pour t1/Xi/t2)
+    this.vars = {};               // variables internes (INT/BOOL)
+    this.storedOutputs = {};      // sorties mémorisées (:= 1 / := 0) CEI 60848
+    this.prevVars = {};
+    this.prevInputs = {};
+    this.outputs = {};            // sorties booléennes calculées
+    this.cycleCount = 0;
+    this.instabilityError = null;
+    this.lastEvents = [];
+    this.loadDocument(doc);
+  }
+
+  GrafcetEngine.prototype.loadDocument = function (doc) {
+    this.doc = doc || { grafcets: [], variables: [] };
+    this.reset();
+  };
+
+  GrafcetEngine.prototype.getAllSteps = function () {
+    var list = [];
+    var grafcets = (this.doc && this.doc.grafcets) || [];
+    for (var g = 0; g < grafcets.length; g++) {
+      var steps = grafcets[g].steps || [];
+      for (var s = 0; s < steps.length; s++) {
+        list.push({ grafcet: grafcets[g], step: steps[s] });
+      }
+    }
+    return list;
+  };
+
+  GrafcetEngine.prototype.reset = function () {
+    this.activeSteps = {};
+    this.prevActiveSteps = {};
+    this.stepTimers = {};
+    this.stepInactiveTimers = {};
+    this.vars = {};
+    this.storedOutputs = {};
+    this.prevVars = {};
+    this.prevInputs = {};
+    this.outputs = {};
+    this.cycleCount = 0;
+    this.instabilityError = null;
+    this.lastEvents = [];
+
+    var varsDef = (this.doc && this.doc.variables) || [];
+    for (var i = 0; i < varsDef.length; i++) {
+      var v = varsDef[i];
+      this.vars[v.name] = v.initial !== undefined ? v.initial : 0;
+    }
+    this.prevVars = cloneMap(this.vars);
+
+    var all = this.getAllSteps();
+    for (var j = 0; j < all.length; j++) {
+      var st = all[j].step;
+      this.activeSteps[st.id] = !!st.initial;
+      this.prevActiveSteps[st.id] = !!st.initial;
+      this.stepTimers[st.id] = 0;
+      this.stepInactiveTimers[st.id] = 0;
+    }
+
+    // Exécuter les actions mémorisées à l'activation des étapes initiales
+    for (var k = 0; k < all.length; k++) {
+      if (all[k].step.initial) {
+        this._executeStoredActions(all[k].step, 'stored_act', {});
+      }
+    }
+    this._computeOutputs({});
+  };
+
+  GrafcetEngine.prototype._executeStoredActions = function (step, actionType, inputs) {
+    var actions = step.actions || [];
+    var Parser = global.IEC60848Parser;
+    for (var i = 0; i < actions.length; i++) {
+      var a = actions[i];
+      if (actionType === 'stored_act' && (a.type === 'set' || a.type === 'reset')) {
+        var tName = (a.target || '').trim();
+        if (!tName) continue;
+        var val = (a.type === 'set');
+        this.storedOutputs[tName] = val;
+        if (Object.prototype.hasOwnProperty.call(this.vars, tName)) {
+          this.vars[tName] = val ? 1 : 0;
+        }
+        this.lastEvents.push((val ? 'S ' : 'R ') + tName + ' (X' + step.id + ')');
+        continue;
+      }
+      if (a.type === actionType) {
+        var ctx = this._makeEvalCtx(inputs);
+        if (a.condition && a.condition.trim() !== '') {
+          try {
+            if (!Parser.evaluateBoolean(a.condition, ctx)) continue;
+          } catch (e) { continue; }
+        }
+        try {
+          var res = Parser.evaluateAssignment(a.target, ctx);
+          if (res) {
+            this.vars[res.varName] = res.value;
+            this.storedOutputs[res.varName] = !!res.value;
+            this.lastEvents.push('Action mémorisée (X' + step.id + ') : ' + res.varName + ' := ' + res.value);
+          }
+        } catch (e) {
+          this.lastEvents.push('Erreur affectation X' + step.id + ' : ' + e.message);
+        }
+      }
+    }
+  };
+
+  GrafcetEngine.prototype._makeEvalCtx = function (inputs) {
+    return {
+      inputs: inputs || {},
+      prevInputs: this.prevInputs,
+      steps: this.activeSteps,
+      prevSteps: this.prevActiveSteps,
+      stepTimers: this.stepTimers,
+      stepInactiveTimers: this.stepInactiveTimers,
+      vars: this.vars,
+      prevVars: this.prevVars
+    };
+  };
+
+  GrafcetEngine.prototype._getFrozenGrafcets = function () {
+    var frozen = {};
+    var all = this.getAllSteps();
+    for (var i = 0; i < all.length; i++) {
+      var st = all[i].step;
+      if (!this.activeSteps[st.id]) continue;
+      var actions = st.actions || [];
+      for (var a = 0; a < actions.length; a++) {
+        if (actions[a].type === 'forcing') {
+          var f = parseForcing(actions[a].target);
+          if (f && f.mode === 'FREEZE') frozen[f.grafcetId] = true;
+        }
+      }
+    }
+    return frozen;
+  };
+
+  GrafcetEngine.prototype._applyForcingOrders = function (inputs) {
+    var all = this.getAllSteps();
+    var grafcets = (this.doc && this.doc.grafcets) || [];
+    var byId = {};
+    for (var g = 0; g < grafcets.length; g++) byId[grafcets[g].id] = grafcets[g];
+
+    for (var i = 0; i < all.length; i++) {
+      var st = all[i].step;
+      if (!this.activeSteps[st.id]) continue;
+      var actions = st.actions || [];
+      for (var a = 0; a < actions.length; a++) {
+        if (actions[a].type !== 'forcing') continue;
+        var f = parseForcing(actions[a].target);
+        if (!f || f.mode === 'FREEZE') continue;
+        var targetG = byId[f.grafcetId];
+        if (!targetG) continue;
+
+        var steps = targetG.steps || [];
+        for (var s = 0; s < steps.length; s++) {
+          var sid = steps[s].id;
+          var shouldBeActive = false;
+          if (f.mode === 'INIT') shouldBeActive = !!steps[s].initial;
+          else if (f.mode === 'SET') shouldBeActive = f.steps.indexOf(sid) !== -1;
+          else if (f.mode === 'EMPTY') shouldBeActive = false;
+
+          var wasActive = !!this.activeSteps[sid];
+          this.activeSteps[sid] = shouldBeActive;
+          if (shouldBeActive && !wasActive) {
+            this.stepTimers[sid] = 0;
+            this._executeStoredActions(steps[s], 'stored_act', inputs);
+          } else if (!shouldBeActive && wasActive) {
+            this.stepInactiveTimers[sid] = 0;
+            this._executeStoredActions(steps[s], 'stored_deact', inputs);
+          }
+        }
+      }
+    }
+  };
+
+  /**
+   * Exécute un cycle synchrone CEI 60848 complet avec recherche de stabilité.
+   * @param {Object} inputs - État courant des entrées booléennes (capteurs + pupitre)
+   * @param {number} dtSeconds - Intervalle de temps simulé écoulé depuis le cycle précédent (déjà multiplié par la vitesse)
+   * @returns {Object} { outputs, activeSteps, vars, events, instabilityError, iterations }
+   */
+  GrafcetEngine.prototype.step = function (inputs, dtSeconds) {
+    var Parser = global.IEC60848Parser;
+    this.lastEvents = [];
+    if (this.instabilityError) {
+      return {
+        outputs: cloneMap(this.outputs),
+        activeSteps: cloneMap(this.activeSteps),
+        vars: cloneMap(this.vars),
+        events: this.lastEvents,
+        instabilityError: this.instabilityError,
+        iterations: 0
+      };
+    }
+
+    var currentInputs = cloneMap(inputs);
+    var dt = Math.max(0, dtSeconds || 0);
+
+    // Mise à jour des temporisations des étapes actives / inactives avant évaluation
+    var allSteps = this.getAllSteps();
+    for (var i = 0; i < allSteps.length; i++) {
+      var sid = allSteps[i].step.id;
+      if (this.activeSteps[sid]) {
+        this.stepTimers[sid] = (this.stepTimers[sid] || 0) + dt;
+        this.stepInactiveTimers[sid] = 0;
+      } else {
+        this.stepInactiveTimers[sid] = (this.stepInactiveTimers[sid] || 0) + dt;
+      }
+    }
+
+    var grafcets = (this.doc && this.doc.grafcets) || [];
+    var stepObjById = {};
+    for (var j = 0; j < allSteps.length; j++) {
+      stepObjById[allSteps[j].step.id] = allSteps[j].step;
+    }
+
+    // Boucle de recherche de stabilité (sans relire les entrées externes)
+    var iterations = 0;
+    var stable = false;
+
+    while (!stable) {
+      iterations++;
+      if (iterations > MAX_STABILITY_ITERATIONS) {
+        this.instabilityError = 'Instabilité détectée : boucle infinie d\'étapes fugaces (> ' + MAX_STABILITY_ITERATIONS + ' itérations dans le même cycle).';
+        this.lastEvents.push('ERREUR CEI 60848 : ' + this.instabilityError);
+        break;
+      }
+
+      var frozen = this._getFrozenGrafcets();
+      var toFire = [];
+      var evalCtx = this._makeEvalCtx(currentInputs);
+
+      // 1. Identifier toutes les transitions franchissables simultanément
+      for (var g = 0; g < grafcets.length; g++) {
+        var gr = grafcets[g];
+        if (frozen[gr.id]) continue;
+        var transitions = gr.transitions || [];
+        for (var t = 0; t < transitions.length; t++) {
+          var tr = transitions[t];
+          if (!tr.from || tr.from.length === 0) continue;
+
+          // Validation : toutes les étapes immédiatement précédentes doivent être actives
+          var validated = true;
+          for (var f = 0; f < tr.from.length; f++) {
+            if (!this.activeSteps[tr.from[f]]) {
+              validated = false;
+              break;
+            }
+          }
+          if (!validated) continue;
+
+          // Évaluation de la réceptivité
+          var recOk = false;
+          try {
+            recOk = Parser.evaluateBoolean(tr.receptivity, evalCtx);
+          } catch (e) {
+            this.lastEvents.push('Erreur réceptivité (' + tr.id + ') : ' + e.message);
+            recOk = false;
+          }
+
+          if (recOk) {
+            toFire.push({ grafcet: gr, transition: tr });
+          }
+        }
+      }
+
+      if (toFire.length === 0) {
+        stable = true;
+        break;
+      }
+
+      // 2. Franchissement simultané + Règle 5 (priorité à l'activation)
+      var toDeactivate = {};
+      var toActivate = {};
+
+      for (var k = 0; k < toFire.length; k++) {
+        var trFire = toFire[k].transition;
+        this.lastEvents.push(
+          'Franchissement ' + trFire.from.join(',') + ' → ' + trFire.to.join(',') +
+          ' [' + (trFire.receptivity || '1') + ']'
+        );
+        for (var df = 0; df < trFire.from.length; df++) {
+          toDeactivate[trFire.from[df]] = true;
+        }
+        for (var at = 0; at < trFire.to.length; at++) {
+          toActivate[trFire.to[at]] = true;
+        }
+      }
+
+      // Sauvegarder état précédent pour la prochaine itération interne
+      this.prevActiveSteps = cloneMap(this.activeSteps);
+      this.prevVars = cloneMap(this.vars);
+
+      // Appliquer désactivations (sauf si simultanément activée -> Règle 5!)
+      var deactIds = Object.keys(toDeactivate);
+      for (var d = 0; d < deactIds.length; d++) {
+        var dId = deactIds[d];
+        if (toActivate[dId]) {
+          // Règle 5 : une étape simultanément activée et désactivée reste active
+          continue;
+        }
+        if (this.activeSteps[dId]) {
+          this.activeSteps[dId] = false;
+          this.stepInactiveTimers[dId] = 0;
+          if (stepObjById[dId]) {
+            this._executeStoredActions(stepObjById[dId], 'stored_deact', currentInputs);
+          }
+        }
+      }
+
+      // Appliquer activations
+      var actIds = Object.keys(toActivate);
+      for (var a = 0; a < actIds.length; a++) {
+        var aId = actIds[a];
+        var wasActive = !!this.activeSteps[aId];
+        this.activeSteps[aId] = true;
+        if (!wasActive) {
+          this.stepTimers[aId] = 0;
+          this.stepInactiveTimers[aId] = 0;
+          if (stepObjById[aId]) {
+            this._executeStoredActions(stepObjById[aId], 'stored_act', currentInputs);
+          }
+        }
+      }
+
+      // Appliquer les ordres de forçage éventuels
+      this._applyForcingOrders(currentInputs);
+
+      // Après la 1ère itération dans un même cycle, les fronts d'entrées externes ne doivent plus se re-déclencher
+      this.prevInputs = cloneMap(currentInputs);
+    }
+
+    // Mémoriser les entrées et états pour le cycle suivant
+    this.prevInputs = cloneMap(currentInputs);
+    this.prevActiveSteps = cloneMap(this.activeSteps);
+    this.prevVars = cloneMap(this.vars);
+    this.cycleCount++;
+
+    // Mise à jour des sorties (actions continues, conditionnelles, D, L)
+    this._computeOutputs(currentInputs);
+
+    return {
+      outputs: cloneMap(this.outputs),
+      activeSteps: cloneMap(this.activeSteps),
+      vars: cloneMap(this.vars),
+      events: this.lastEvents,
+      instabilityError: this.instabilityError,
+      iterations: iterations
+    };
+  };
+
+  GrafcetEngine.prototype._computeOutputs = function (inputs) {
+    var Parser = global.IEC60848Parser;
+    var out = {};
+    // Conserver les sorties booléennes mémorisées (:= 1 / := 0) actives
+    var storedKeys = Object.keys(this.storedOutputs || {});
+    for (var sk = 0; sk < storedKeys.length; sk++) {
+      if (this.storedOutputs[storedKeys[sk]]) {
+        out[storedKeys[sk]] = true;
+      }
+    }
+    var all = this.getAllSteps();
+    var ctx = this._makeEvalCtx(inputs);
+
+    for (var i = 0; i < all.length; i++) {
+      var st = all[i].step;
+      if (!this.activeSteps[st.id]) continue;
+      var actions = st.actions || [];
+      var tAct = this.stepTimers[st.id] || 0;
+
+      for (var a = 0; a < actions.length; a++) {
+        var act = actions[a];
+        if (act.type === 'stored_act' || act.type === 'stored_deact' || act.type === 'set' || act.type === 'reset' || act.type === 'forcing') {
+          continue;
+        }
+        var target = (act.target || '').trim();
+        if (!target) continue;
+
+        if (act.type === 'continuous') {
+          out[target] = true;
+        } else if (act.type === 'conditional') {
+          try {
+            if (Parser.evaluateBoolean(act.condition || '1', ctx)) {
+              out[target] = true;
+            }
+          } catch (e) { /* ignore invalid condition */ }
+        } else if (act.type === 'delayed') {
+          var dSec = Parser.parseDurationSeconds(act.time || '0s');
+          if (!isNaN(dSec) && tAct >= dSec - 1e-6) {
+            out[target] = true;
+          }
+        } else if (act.type === 'limited') {
+          var lSec = Parser.parseDurationSeconds(act.time || '0s');
+          if (!isNaN(lSec) && tAct < lSec - 1e-6) {
+            out[target] = true;
+          }
+        }
+      }
+    }
+
+    this.outputs = out;
+  };
+
+  global.GrafcetEngine = GrafcetEngine;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Gestion SHA-256 (anti-plagiat RGPD), intégrité (checksum), export .g7 et localStorage
+(function (global) {
+  'use strict';
+
+  function normalizeEmail(email) {
+    return (email || '').trim().toLowerCase();
+  }
+
+  function validateEmailFormat(email) {
+    var norm = normalizeEmail(email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) {
+      return { ok: false, error: 'Format d\'adresse e-mail invalide.' };
+    }
+    var domain = (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.ALLOWED_EMAIL_DOMAIN) || '';
+    if (domain && !norm.endsWith(domain.toLowerCase())) {
+      return { ok: false, error: 'L\'adresse doit se terminer par ' + domain };
+    }
+    return { ok: true, normalized: norm };
+  }
+
+  /**
+   * Implémentation SHA-256 pure JS (FIPS 180-4) utilisée en secours lorsque le fichier
+   * est ouvert en local via file:// (où crypto.subtle est désactivé par les navigateurs).
+   */
+  function sha256PureJs(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    var maxWord = Math.pow(2, 32);
+    var i, j;
+    var result = '';
+    var words = [];
+    // Encodage UTF-8
+    var utf8 = unescape(encodeURIComponent(ascii));
+    var asciiBitLength = utf8.length * 8;
+
+    var hash = [
+      0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+      0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+    ];
+    var k = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+
+    utf8 += '\x80';
+    while (utf8.length % 64 - 56) utf8 += '\x00';
+    for (i = 0; i < utf8.length; i++) {
+      j = utf8.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16);
+      var oldHash = hash.slice(0);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7]
+          + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (i = 0; i < 8; i++) {
+        hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        var b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? '0' : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Calcule SHA-256 en hexadécimal : Web Crypto API (HTTPS/Moodle) avec secours pure JS (file:// hors ligne).
+   */
+  async function sha256Hex(text) {
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      try {
+        var data = new TextEncoder().encode(text);
+        var hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        var hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      } catch (e) {
+        return sha256PureJs(text);
+      }
+    }
+    return sha256PureJs(text);
+  }
+
+  function hashEmailSync(email) {
+    var salt = (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.SALT) || 'DEFAULT_SALT';
+    var norm = normalizeEmail(email);
+    return sha256PureJs(salt + ':' + norm);
+  }
+
+  async function hashEmail(email) {
+    return hashEmailSync(email);
+  }
+
+  function computeDocumentChecksumSync(doc) {
+    var salt = (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.SALT) || 'DEFAULT_SALT';
+    var payload = JSON.stringify({
+      formatVersion: doc.formatVersion,
+      exerciseId: doc.exerciseId,
+      variables: doc.variables || [],
+      grafcets: doc.grafcets || [],
+      hash_auteur: (doc.meta && doc.meta.hash_auteur) || '',
+      hash_modificateur: (doc.meta && doc.meta.hash_modificateur) || '',
+      updatedAt: (doc.meta && doc.meta.updatedAt) || '',
+      qcmPassed: !!(doc.meta && doc.meta.qcmPassed),
+      qcmAttempts: (doc.meta && doc.meta.qcmAttempts) || 0
+    });
+    return sha256PureJs(salt + '|CHECKSUM|' + payload);
+  }
+
+  async function computeDocumentChecksum(doc) {
+    return computeDocumentChecksumSync(doc);
+  }
+
+  async function verifyDocumentChecksum(doc) {
+    if (!doc || !doc.meta || !doc.meta.checksum) return false;
+    return computeDocumentChecksumSync(doc) === doc.meta.checksum;
+  }
+
+  /**
+   * Prépare le document pour export .g7 de manière 100% synchrone (préserve le geste utilisateur sur tous les OS/navigateurs) :
+   * - Ne JAMAIS écraser hash_auteur s'il existe déjà !
+   * - Met à jour hash_modificateur avec l'utilisateur courant.
+   * - Calcule le checksum global.
+   */
+  function sealDocumentForExportSync(doc, currentUserHash) {
+    var copy = JSON.parse(JSON.stringify(doc));
+    copy.formatVersion = (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.FORMAT_VERSION) || '1.0';
+    copy.standard = 'CEI 60848';
+    copy.meta = copy.meta || {};
+    var now = new Date().toISOString();
+    if (!copy.meta.createdAt) copy.meta.createdAt = now;
+    copy.meta.updatedAt = now;
+    if (!copy.meta.hash_auteur) {
+      copy.meta.hash_auteur = currentUserHash || '';
+    }
+    copy.meta.hash_modificateur = currentUserHash || copy.meta.hash_auteur || '';
+    copy.meta.checksum = computeDocumentChecksumSync(copy);
+    return copy;
+  }
+
+  async function sealDocumentForExport(doc, currentUserHash) {
+    return sealDocumentForExportSync(doc, currentUserHash);
+  }
+
+  function suggestFilename(exerciseId, userHash) {
+    var shortHash = (userHash || 'anonyme').slice(0, 8);
+    return exerciseId + '_' + shortHash + '.g7';
+  }
+
+  // Persistance localStorage par exercice
+  function storageKey(exerciseId) {
+    return 'grafcet_cei60848_v1_' + exerciseId;
+  }
+
+  function saveLocal(exerciseId, doc) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(storageKey(exerciseId), JSON.stringify(doc));
+      }
+    } catch (e) { /* quota ou mode privé */ }
+  }
+
+  function loadLocal(exerciseId) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var raw = localStorage.getItem(storageKey(exerciseId));
+        return raw ? JSON.parse(raw) : null;
+      }
+    } catch (e) { return null; }
+    return null;
+  }
+
+  function saveSessionHash(hash) {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('grafcet_user_hash', hash);
+      }
+    } catch (e) {}
+  }
+
+  function loadSessionHash() {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        return sessionStorage.getItem('grafcet_user_hash') || '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  // --- Chiffrement authentifié des fichiers .g7 (SHA-256 CTR + MAC, 100% synchrone, zéro dépendance) ---
+  function hexToBytes(hex) {
+    var out = new Uint8Array(hex.length / 2);
+    for (var i = 0; i < out.length; i++) {
+      out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    }
+    return out;
+  }
+
+  function bytesToHex(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) {
+      s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+    }
+    return s;
+  }
+
+  function bytesToBase64(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    if (typeof btoa === 'function') return btoa(bin);
+    return Buffer.from(bytes).toString('base64');
+  }
+
+  function base64ToBytes(b64) {
+    if (typeof atob === 'function') {
+      var bin = atob(b64);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    return new Uint8Array(Buffer.from(b64, 'base64'));
+  }
+
+  function utf8ToBytes(str) {
+    var utf8 = unescape(encodeURIComponent(str));
+    var out = new Uint8Array(utf8.length);
+    for (var i = 0; i < utf8.length; i++) out[i] = utf8.charCodeAt(i);
+    return out;
+  }
+
+  function bytesToUtf8(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return decodeURIComponent(escape(bin));
+  }
+
+  function randomIvHex() {
+    var iv = new Uint8Array(16);
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      crypto.getRandomValues(iv);
+    } else {
+      for (var i = 0; i < 16; i++) iv[i] = Math.floor(Math.random() * 256);
+    }
+    return bytesToHex(iv);
+  }
+
+  function xorKeystream(dataBytes, salt, ivHex) {
+    var out = new Uint8Array(dataBytes.length);
+    var blockIndex = 0;
+    var offset = 0;
+    while (offset < dataBytes.length) {
+      var blockKey = hexToBytes(sha256PureJs(salt + '|G7KS|' + ivHex + '|' + blockIndex));
+      for (var j = 0; j < blockKey.length && offset < dataBytes.length; j++, offset++) {
+        out[offset] = dataBytes[offset] ^ blockKey[j];
+      }
+      blockIndex++;
+    }
+    return out;
+  }
+
+  /**
+   * Chiffre un objet document .g7 en chaîne opaque authentifiée (G7ENC1.<iv>.<cipher_b64>.<mac>).
+   */
+  function encryptDocumentSync(doc, customSalt) {
+    var salt = customSalt || (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.SALT) || 'DEFAULT_SALT';
+    var ivHex = randomIvHex();
+    var plainBytes = utf8ToBytes(JSON.stringify(doc));
+    var cipherBytes = xorKeystream(plainBytes, salt, ivHex);
+    var cipherB64 = bytesToBase64(cipherBytes);
+    var mac = sha256PureJs(salt + '|G7MAC|' + ivHex + '|' + cipherB64);
+    return 'G7ENC1.' + ivHex + '.' + cipherB64 + '.' + mac;
+  }
+
+  /**
+   * Déchiffre un fichier .g7 (supporte le format chiffré G7ENC1 et le JSON clair pour les corrections enseignant).
+   */
+  function decryptDocumentSync(rawText, customSalt) {
+    var trimmed = (rawText || '').trim();
+    if (trimmed.indexOf('G7ENC1.') === 0) {
+      var parts = trimmed.split('.');
+      if (parts.length !== 4) {
+        throw new Error('Format de fichier chiffré .g7 invalide.');
+      }
+      var salt = customSalt || (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.SALT) || 'DEFAULT_SALT';
+      var ivHex = parts[1];
+      var cipherB64 = parts[2];
+      var mac = parts[3];
+      var expectedMac = sha256PureJs(salt + '|G7MAC|' + ivHex + '|' + cipherB64);
+      if (mac !== expectedMac) {
+        throw new Error('Fichier .g7 altéré ou clé de cours (SALT) incompatible.');
+      }
+      var cipherBytes = base64ToBytes(cipherB64);
+      var plainBytes = xorKeystream(cipherBytes, salt, ivHex);
+      return JSON.parse(bytesToUtf8(plainBytes));
+    }
+    // Compatibilité JSON clair (ex. fichiers de correction enseignant)
+    return JSON.parse(trimmed);
+  }
+
+  global.GrafcetCrypto = {
+    normalizeEmail: normalizeEmail,
+    validateEmailFormat: validateEmailFormat,
+    sha256PureJs: sha256PureJs,
+    sha256Hex: sha256Hex,
+    hashEmailSync: hashEmailSync,
+    hashEmail: hashEmail,
+    computeDocumentChecksumSync: computeDocumentChecksumSync,
+    computeDocumentChecksum: computeDocumentChecksum,
+    verifyDocumentChecksum: verifyDocumentChecksum,
+    sealDocumentForExportSync: sealDocumentForExportSync,
+    sealDocumentForExport: sealDocumentForExport,
+    encryptDocumentSync: encryptDocumentSync,
+    decryptDocumentSync: decryptDocumentSync,
+    suggestFilename: suggestFilename,
+    saveLocal: saveLocal,
+    loadLocal: loadLocal,
+    saveSessionHash: saveSessionHash,
+    loadSessionHash: loadSessionHash
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Éditeur GRAFCET libre à poignées (sans aimantation) — Norme CEI 60848
+// Placement libre par glisser-déposer (souris & tactile), liaison par poignées haut/bas,
+// divergences/convergences OU et ET automatiques, suppression directe des liens, zoom.
+(function (global) {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var STEP_SIZE = 44;
+  var HALF = STEP_SIZE / 2;
+
+  function el(tag, attrs, text) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      var keys = Object.keys(attrs);
+      for (var i = 0; i < keys.length; i++) {
+        node.setAttribute(keys[i], String(attrs[keys[i]]));
+      }
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  function createEmptyDocument(exerciseId) {
+    return {
+      formatVersion: (global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.FORMAT_VERSION) || '1.0',
+      standard: 'CEI 60848',
+      exerciseId: exerciseId,
+      meta: {
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        qcmPassed: false,
+        qcmAttempts: 0,
+        hash_auteur: '',
+        hash_modificateur: '',
+        checksum: ''
+      },
+      variables: [],
+      grafcets: [
+        {
+          id: 'G1',
+          name: 'G1',
+          steps: [
+            { id: '0', initial: true, actions: [], comment: '', x: 140, y: 40 }
+          ],
+          transitions: []
+        }
+      ]
+    };
+  }
+
+  function GrafcetEditor(options) {
+    this.container = options.container;
+    this.exercise = options.exercise;
+    this.doc = options.doc || createEmptyDocument(options.exercise.id);
+    this.onChange = options.onChange || function () {};
+    this.activeGrafcetIndex = 0;
+    this.selected = { type: 'step', id: '0' }; // { type: 'step'|'transition'|'link', id, trId, side, stepId }
+    this.pendingPort = null; // { nodeType: 'step'|'transition', nodeId, port: 'top'|'bottom' }
+    this.activeSteps = {};
+    this.stepTimers = {};
+    this.liveVars = {};
+    this.zoom = 1.0;
+    this._drag = null;
+    this._pan = null;
+    this._wireDrag = null; // { nodeType, nodeId, port, x1, y1, x2, y2, moved }
+
+    this._ensureCoordinates(this.getCurrentGrafcet());
+    this.render();
+  }
+
+  GrafcetEditor.prototype.setDocument = function (doc) {
+    this.doc = doc;
+    this.activeGrafcetIndex = 0;
+    this.pendingPort = null;
+    var g = this.getCurrentGrafcet();
+    this._ensureCoordinates(g);
+    this.selected = g && g.steps.length > 0 ? { type: 'step', id: g.steps[0].id } : null;
+    this.render();
+  };
+
+  GrafcetEditor.prototype.setLiveState = function (activeSteps, stepTimers, vars) {
+    this.activeSteps = activeSteps || {};
+    this.stepTimers = stepTimers || {};
+    if (vars) this.liveVars = vars;
+    this._updateLiveTokens();
+  };
+
+  GrafcetEditor.prototype.getCurrentGrafcet = function () {
+    if (!this.doc.grafcets || this.doc.grafcets.length === 0) {
+      this.doc.grafcets = [{ id: 'G1', name: 'G1', steps: [{ id: '0', initial: true, actions: [], x: 140, y: 40 }], transitions: [] }];
+    }
+    if (this.activeGrafcetIndex >= this.doc.grafcets.length) {
+      this.activeGrafcetIndex = 0;
+    }
+    return this.doc.grafcets[this.activeGrafcetIndex];
+  };
+
+  GrafcetEditor.prototype._allowed = function (feature) {
+    var rules = (this.exercise && this.exercise.allowedBlocks) || {};
+    return !!rules[feature];
+  };
+
+  GrafcetEditor.prototype._nextStepId = function () {
+    var maxId = -1;
+    for (var g = 0; g < this.doc.grafcets.length; g++) {
+      var steps = this.doc.grafcets[g].steps || [];
+      for (var s = 0; s < steps.length; s++) {
+        var n = parseInt(steps[s].id, 10);
+        if (!isNaN(n) && n > maxId) maxId = n;
+      }
+    }
+    return String(maxId + 1);
+  };
+
+  GrafcetEditor.prototype._nextTransitionId = function () {
+    var maxId = 0;
+    for (var g = 0; g < this.doc.grafcets.length; g++) {
+      var trs = this.doc.grafcets[g].transitions || [];
+      for (var t = 0; t < trs.length; t++) {
+        var m = /^T(\d+)$/.exec(trs[t].id);
+        if (m) {
+          var n = parseInt(m[1], 10);
+          if (n > maxId) maxId = n;
+        }
+      }
+    }
+    return 'T' + (maxId + 1);
+  };
+
+  GrafcetEditor.prototype._notifyChange = function () {
+    this.doc.meta = this.doc.meta || {};
+    this.doc.meta.updatedAt = new Date().toISOString();
+    this.onChange(this.doc);
+  };
+
+  // Initialise x/y automatiquement pour les fichiers .g7 chargés sans coordonnées (ex. corrections enseignant)
+  GrafcetEditor.prototype._ensureCoordinates = function (g) {
+    if (!g) return;
+    var steps = g.steps || [];
+    var transitions = g.transitions || [];
+    var needStepLayout = steps.some(function (s) { return typeof s.x !== 'number' || typeof s.y !== 'number'; });
+
+    if (needStepLayout) {
+      var level = {};
+      var queue = [];
+      steps.forEach(function (s) {
+        if (s.initial) { level[s.id] = 0; queue.push(s.id); }
+      });
+      if (queue.length === 0 && steps.length > 0) { level[steps[0].id] = 0; queue.push(steps[0].id); }
+      while (queue.length > 0) {
+        var cur = queue.shift();
+        transitions.forEach(function (tr) {
+          if (tr.from.indexOf(cur) !== -1) {
+            tr.to.forEach(function (nxt) {
+              if (level[nxt] === undefined) { level[nxt] = level[cur] + 1; queue.push(nxt); }
+            });
+          }
+        });
+      }
+      // Relaxation convergence ET
+      for (var pass = 0; pass < steps.length; pass++) {
+        transitions.forEach(function (tr) {
+          if (tr.from.length > 1) {
+            var maxIn = Math.max.apply(null, tr.from.map(function (f) { return level[f] !== undefined ? level[f] : 0; }));
+            tr.to.forEach(function (d) { if (level[d] === undefined || level[d] <= maxIn) level[d] = maxIn + 1; });
+          }
+        });
+      }
+      var maxL = 0;
+      Object.keys(level).forEach(function (k) { if (level[k] > maxL) maxL = level[k]; });
+      steps.forEach(function (s) { if (level[s.id] === undefined) { maxL++; level[s.id] = maxL; } });
+
+      var colOf = {};
+      var used = {};
+      function alloc(r, pref) {
+        if (!used[r]) used[r] = {};
+        var c = Math.max(0, pref || 0);
+        while (used[r][c]) c++;
+        used[r][c] = true;
+        return c;
+      }
+      var byRow = {};
+      steps.forEach(function (s) {
+        var r = level[s.id];
+        if (!byRow[r]) byRow[r] = [];
+        byRow[r].push(s.id);
+      });
+      Object.keys(byRow).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+        byRow[r].forEach(function (sid, idx) {
+          var pref = idx;
+          for (var ti = 0; ti < transitions.length; ti++) {
+            var tr = transitions[ti];
+            if (tr.to.indexOf(sid) !== -1) {
+              var pCols = tr.from.filter(function (f) { return level[f] < r && colOf[f] !== undefined; }).map(function (f) { return colOf[f]; });
+              if (pCols.length > 0) { pref = Math.min.apply(null, pCols) + tr.to.indexOf(sid); break; }
+            }
+          }
+          colOf[sid] = alloc(r, pref);
+        });
+      });
+
+      steps.forEach(function (s) {
+        if (typeof s.x !== 'number') s.x = 110 + (colOf[s.id] || 0) * 230;
+        if (typeof s.y !== 'number') s.y = 42 + (level[s.id] || 0) * 124;
+      });
+    }
+
+    // Positionner les transitions qui n'ont pas encore de x/y
+    var stepById = {};
+    steps.forEach(function (s) { stepById[s.id] = s; });
+    transitions.forEach(function (tr, idx) {
+      if (typeof tr.x === 'number' && typeof tr.y === 'number') return;
+      var fSteps = tr.from.map(function (id) { return stepById[id]; }).filter(Boolean);
+      var tSteps = tr.to.map(function (id) { return stepById[id]; }).filter(Boolean);
+      if (fSteps.length > 0 && tSteps.length > 0) {
+        var isBack = tSteps[0].y <= fSteps[0].y;
+        if (isBack) {
+          tr.x = fSteps[0].x + HALF + (idx % 3) * 110;
+          tr.y = fSteps[0].y + STEP_SIZE + 30;
+        } else if (tSteps.length > 1) {
+          var minTx = Math.min.apply(null, tSteps.map(function (s) { return s.x + HALF; }));
+          var maxTx = Math.max.apply(null, tSteps.map(function (s) { return s.x + HALF; }));
+          tr.x = (minTx + maxTx) / 2;
+          tr.y = fSteps[0].y + STEP_SIZE + 26;
+        } else if (fSteps.length > 1) {
+          var minFx = Math.min.apply(null, fSteps.map(function (s) { return s.x + HALF; }));
+          var maxFx = Math.max.apply(null, fSteps.map(function (s) { return s.x + HALF; }));
+          tr.x = (minFx + maxFx) / 2;
+          tr.y = tSteps[0].y - 30;
+        } else {
+          tr.x = tSteps[0].x + HALF;
+          tr.y = (fSteps[0].y + STEP_SIZE + tSteps[0].y) / 2;
+        }
+      } else {
+        tr.x = 132 + (idx % 4) * 140;
+        tr.y = 120 + Math.floor(idx / 4) * 90;
+      }
+    });
+  };
+
+  // Écarte automatiquement un élément (étape ou transition) s'il chevauche un autre élément au déposé
+  GrafcetEditor.prototype._resolveOverlap = function (node, isStep, g) {
+    function boxOf(n, stepFlag) {
+      if (stepFlag) {
+        return { x1: n.x - 8, y1: n.y - 10, x2: n.x + STEP_SIZE + 12, y2: n.y + STEP_SIZE + 12 };
+      }
+      return { x1: n.x - 18, y1: n.y - 16, x2: n.x + 76, y2: n.y + 16 };
+    }
+    function overlaps(a, b) {
+      return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+    }
+
+    var others = [];
+    (g.steps || []).forEach(function (s) { if (s !== node) others.push(boxOf(s, true)); });
+    (g.transitions || []).forEach(function (t) { if (t !== node) others.push(boxOf(t, false)); });
+
+    for (var iter = 0; iter < 40; iter++) {
+      var myBox = boxOf(node, isStep);
+      var hit = null;
+      for (var i = 0; i < others.length; i++) {
+        if (overlaps(myBox, others[i])) { hit = others[i]; break; }
+      }
+      if (!hit) break;
+
+      // Calculer les 4 déplacements minimums (droite, bas, gauche, haut) et choisir le plus court valide
+      var cand = [
+        { dx: hit.x2 - myBox.x1 + 4, dy: 0 },
+        { dx: 0, dy: hit.y2 - myBox.y1 + 4 },
+        { dx: hit.x1 - myBox.x2 - 4, dy: 0 },
+        { dx: 0, dy: hit.y1 - myBox.y2 - 4 }
+      ].filter(function (c) {
+        return (node.x + c.dx) >= 24 && (node.y + c.dy) >= 24;
+      });
+      cand.sort(function (a, b) { return (Math.abs(a.dx) + Math.abs(a.dy)) - (Math.abs(b.dx) + Math.abs(b.dy)); });
+      if (cand.length > 0) {
+        node.x = Math.round(node.x + cand[0].dx);
+        node.y = Math.round(node.y + cand[0].dy);
+      } else {
+        node.y += 40;
+      }
+    }
+  };
+
+  // --- Ajout libre d'étapes et de transitions (sans aimantation) ---
+  GrafcetEditor.prototype.addFreeStep = function (asInitial) {
+    var g = this.getCurrentGrafcet();
+    var newId = this._nextStepId();
+    // Placer près de l'élément sélectionné ou dans une zone dégagée
+    var x = 140, y = 48;
+    if (this.selected && this.selected.type === 'step') {
+      var ref = g.steps.find(function (s) { return s.id === this.selected.id; }.bind(this));
+      if (ref) { x = ref.x + (asInitial ? 210 : 0); y = ref.y + (asInitial ? 0 : 120); }
+    } else if (this.selected && this.selected.type === 'transition') {
+      var trRef = g.transitions.find(function (t) { return t.id === this.selected.id; }.bind(this));
+      if (trRef) { x = trRef.x - HALF; y = trRef.y + 42; }
+    } else {
+      x = 120 + (g.steps.length % 4) * 180;
+      y = 48 + Math.floor(g.steps.length / 4) * 120;
+    }
+    var newSt = { id: newId, initial: !!asInitial, actions: [], comment: '', x: x, y: y };
+    g.steps.push(newSt);
+    this._resolveOverlap(newSt, true, g);
+    this.selected = { type: 'step', id: newId };
+    this.pendingPort = null;
+    this._notifyChange();
+    this.render();
+  };
+
+  GrafcetEditor.prototype.addFreeTransition = function () {
+    var g = this.getCurrentGrafcet();
+    var trId = this._nextTransitionId();
+    var x = 162, y = 115;
+    if (this.selected && this.selected.type === 'step') {
+      var ref = g.steps.find(function (s) { return s.id === this.selected.id; }.bind(this));
+      if (ref) { x = ref.x + HALF; y = ref.y + STEP_SIZE + 34; }
+    } else if (this.selected && this.selected.type === 'transition') {
+      var trRef = g.transitions.find(function (t) { return t.id === this.selected.id; }.bind(this));
+      if (trRef) { x = trRef.x + 150; y = trRef.y; }
+    } else {
+      x = 160 + (g.transitions.length % 4) * 150;
+      y = 115 + Math.floor(g.transitions.length / 4) * 110;
+    }
+    var newTr = { id: trId, from: [], to: [], receptivity: '1', comment: '', x: x, y: y };
+    g.transitions.push(newTr);
+    this._resolveOverlap(newTr, false, g);
+    this.selected = { type: 'transition', id: trId };
+    this.pendingPort = null;
+    this._notifyChange();
+    this.render();
+  };
+
+  // Ajout rapide linéaire (pratique pour les débutants : étape + transition déjà reliées)
+  GrafcetEditor.prototype.addLinearStep = function () {
+    var g = this.getCurrentGrafcet();
+    var fromStep = null;
+    if (this.selected && this.selected.type === 'step') {
+      fromStep = g.steps.find(function (s) { return s.id === this.selected.id; }.bind(this));
+    } else if (g.steps.length > 0) {
+      fromStep = g.steps[g.steps.length - 1];
+    }
+    var newStepId = this._nextStepId();
+    var nx = fromStep ? fromStep.x : 140;
+    var ny = fromStep ? (fromStep.y + 124) : 42;
+    var newSt2 = { id: newStepId, initial: g.steps.length === 0, actions: [], comment: '', x: nx, y: ny };
+    g.steps.push(newSt2);
+    this._resolveOverlap(newSt2, true, g);
+    if (fromStep) {
+      var trId = this._nextTransitionId();
+      var newTr2 = {
+        id: trId, from: [fromStep.id], to: [newStepId], receptivity: '1', comment: '',
+        x: newSt2.x + HALF, y: Math.round((fromStep.y + STEP_SIZE + newSt2.y) / 2)
+      };
+      g.transitions.push(newTr2);
+      this._resolveOverlap(newTr2, false, g);
+      this.selected = { type: 'transition', id: trId };
+    } else {
+      this.selected = { type: 'step', id: newStepId };
+    }
+    this.pendingPort = null;
+    this._notifyChange();
+    this.render();
+  };
+
+  // --- Liaison par poignées (Port Handles) ---
+  GrafcetEditor.prototype._handlePortClick = function (nodeType, nodeId, port) {
+    var g = this.getCurrentGrafcet();
+    if (!this.pendingPort) {
+      this.pendingPort = { nodeType: nodeType, nodeId: nodeId, port: port };
+      this.render();
+      return;
+    }
+
+    var p1 = this.pendingPort;
+    var p2 = { nodeType: nodeType, nodeId: nodeId, port: port };
+    this.pendingPort = null;
+
+    if (p1.nodeType === p2.nodeType && p1.nodeId === p2.nodeId) {
+      this.render();
+      return;
+    }
+
+    // Étape (bas) <-> Transition (haut) => ajoute l'étape en amont de la transition (Convergence ET automatique si >= 2)
+    var stepBottom = p1.nodeType === 'step' && p1.port === 'bottom' ? p1 : (p2.nodeType === 'step' && p2.port === 'bottom' ? p2 : null);
+    var trTop = p1.nodeType === 'transition' && p1.port === 'top' ? p1 : (p2.nodeType === 'transition' && p2.port === 'top' ? p2 : null);
+    if (stepBottom && trTop) {
+      var tr = g.transitions.find(function (t) { return t.id === trTop.nodeId; });
+      if (tr && tr.from.indexOf(stepBottom.nodeId) === -1) {
+        tr.from.push(stepBottom.nodeId);
+        this.selected = { type: 'transition', id: tr.id };
+        this._notifyChange();
+      }
+      this.render();
+      return;
+    }
+
+    // Transition (bas) <-> Étape (haut) => ajoute l'étape en aval de la transition (Divergence ET automatique si >= 2)
+    var trBottom = p1.nodeType === 'transition' && p1.port === 'bottom' ? p1 : (p2.nodeType === 'transition' && p2.port === 'bottom' ? p2 : null);
+    var stepTop = p1.nodeType === 'step' && p1.port === 'top' ? p1 : (p2.nodeType === 'step' && p2.port === 'top' ? p2 : null);
+    if (trBottom && stepTop) {
+      var tr2 = g.transitions.find(function (t) { return t.id === trBottom.nodeId; });
+      if (tr2 && tr2.to.indexOf(stepTop.nodeId) === -1) {
+        tr2.to.push(stepTop.nodeId);
+        this.selected = { type: 'transition', id: tr2.id };
+        this._notifyChange();
+      }
+      this.render();
+      return;
+    }
+
+    // Étape (bas) <-> Étape (haut) => raccourci pratique : crée directement une transition entre les deux !
+    if (stepBottom && stepTop) {
+      var sFrom = g.steps.find(function (s) { return s.id === stepBottom.nodeId; });
+      var sTo = g.steps.find(function (s) { return s.id === stepTop.nodeId; });
+      var trId = this._nextTransitionId();
+      var tx = sFrom && sTo ? ((sFrom.x + sTo.x) / 2 + HALF) : 160;
+      var ty = sFrom && sTo ? (sTo.y <= sFrom.y ? sFrom.y + STEP_SIZE + 30 : (sFrom.y + STEP_SIZE + sTo.y) / 2) : 120;
+      g.transitions.push({ id: trId, from: [stepBottom.nodeId], to: [stepTop.nodeId], receptivity: '1', comment: '', x: tx, y: ty });
+      this.selected = { type: 'transition', id: trId };
+      this._notifyChange();
+      this.render();
+      return;
+    }
+
+    this.render();
+  };
+
+  GrafcetEditor.prototype.toggleInitialStep = function () {
+    if (!this.selected || this.selected.type !== 'step') return;
+    var g = this.getCurrentGrafcet();
+    var st = g.steps.find(function (s) { return s.id === this.selected.id; }.bind(this));
+    if (!st) return;
+    st.initial = !st.initial;
+    this._notifyChange();
+    this.render();
+  };
+
+  GrafcetEditor.prototype.deleteSelected = function () {
+    if (!this.selected) return;
+    var g = this.getCurrentGrafcet();
+    if (this.selected.type === 'link') {
+      var trL = g.transitions.find(function (t) { return t.id === this.selected.trId; }.bind(this));
+      if (trL) {
+        if (this.selected.side === 'from') {
+          trL.from = trL.from.filter(function (id) { return id !== this.selected.stepId; }.bind(this));
+        } else {
+          trL.to = trL.to.filter(function (id) { return id !== this.selected.stepId; }.bind(this));
+        }
+      }
+      this.selected = trL ? { type: 'transition', id: trL.id } : null;
+    } else if (this.selected.type === 'step') {
+      if (g.steps.length <= 1) return;
+      var delId = this.selected.id;
+      g.steps = g.steps.filter(function (s) { return s.id !== delId; });
+      g.transitions.forEach(function (t) {
+        t.from = t.from.filter(function (id) { return id !== delId; });
+        t.to = t.to.filter(function (id) { return id !== delId; });
+      });
+      this.selected = g.steps.length ? { type: 'step', id: g.steps[0].id } : null;
+    } else if (this.selected.type === 'transition') {
+      var delTr = this.selected.id;
+      g.transitions = g.transitions.filter(function (t) { return t.id !== delTr; });
+      this.selected = g.steps.length ? { type: 'step', id: g.steps[0].id } : null;
+    }
+    this.pendingPort = null;
+    this._notifyChange();
+    this.render();
+  };
+
+  GrafcetEditor.prototype.addGrafcet = function () {
+    if (!this._allowed('multiGrafcet')) return;
+    var idx = this.doc.grafcets.length + 1;
+    var newId = 'G' + idx;
+    var newStepId = this._nextStepId();
+    this.doc.grafcets.push({
+      id: newId, name: newId,
+      steps: [{ id: newStepId, initial: true, actions: [], comment: '', x: 140, y: 40 }],
+      transitions: []
+    });
+    this.activeGrafcetIndex = this.doc.grafcets.length - 1;
+    this.selected = { type: 'step', id: newStepId };
+    this._notifyChange();
+    this.render();
+  };
+
+  GrafcetEditor.prototype._formatActionLabel = function (a) {
+    if (a.type === 'set') return 'S ' + a.target;
+    if (a.type === 'reset') return 'R ' + a.target;
+    if (a.type === 'conditional') return '[' + (a.condition || '?') + '] ' + a.target;
+    if (a.type === 'stored_act') return '↑ ' + a.target;
+    if (a.type === 'stored_deact') return '↓ ' + a.target;
+    if (a.type === 'delayed') return 'D ' + (a.time || '') + ' ' + a.target;
+    if (a.type === 'limited') return 'L ' + (a.time || '') + ' ' + a.target;
+    if (a.type === 'forcing') {
+      var raw = (a.target || '').trim();
+      return 'F/' + raw.replace(/^([A-Za-z0-9_]+)\s*\{/, '$1:{');
+    }
+    return a.target;
+  };
+
+  // --- Rendu SVG interactif (placement libre + poignées + liens cliquables) ---
+  GrafcetEditor.prototype._renderSvgDiagram = function () {
+    var self = this;
+    var g = this.getCurrentGrafcet();
+    this._ensureCoordinates(g);
+    var steps = g.steps || [];
+    var transitions = g.transitions || [];
+
+    var stepById = {};
+    var maxX = 760, maxY = 520;
+    steps.forEach(function (s) {
+      stepById[s.id] = s;
+      if (s.x + 340 > maxX) maxX = s.x + 340;
+      if (s.y + 220 > maxY) maxY = s.y + 220;
+    });
+    transitions.forEach(function (tr) {
+      if (tr.x + 300 > maxX) maxX = tr.x + 300;
+      if (tr.y + 200 > maxY) maxY = tr.y + 200;
+    });
+
+    var svg = el('svg', {
+      class: 'g7-svg',
+      viewBox: '0 0 ' + Math.round(maxX) + ' ' + Math.round(maxY),
+      width: Math.round(maxX * this.zoom),
+      height: Math.round(maxY * this.zoom),
+      style: 'cursor:grab;'
+    });
+
+    function clientToSvg(ev) {
+      var rect = svg.getBoundingClientRect();
+      var pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+      return {
+        x: (pt.clientX - rect.left) / self.zoom,
+        y: (pt.clientY - rect.top) / self.zoom
+      };
+    }
+
+    function startDrag(nodeObj, ev) {
+      ev.stopPropagation();
+      var p = clientToSvg(ev);
+      self._drag = { mode: 'node', node: nodeObj, startX: p.x, startY: p.y, origX: nodeObj.x, origY: nodeObj.y, moved: false };
+    }
+
+    function startLaneDrag(trObj, curLaneX, ev) {
+      ev.stopPropagation();
+      if (ev.cancelable) ev.preventDefault();
+      var p = clientToSvg(ev);
+      self._drag = { mode: 'lane', node: trObj, startX: p.x, origLaneX: curLaneX, moved: false };
+    }
+
+    function startWireDrag(nodeType, nodeId, port, cx, cy, ev) {
+      ev.stopPropagation();
+      if (ev.cancelable) ev.preventDefault();
+      self._wireDrag = {
+        nodeType: nodeType, nodeId: nodeId, port: port,
+        x1: cx, y1: cy, x2: cx, y2: cy, moved: false
+      };
+      self._redrawSvgInPlace();
+    }
+
+    function findNearestPort(px, py) {
+      var best = null;
+      var bestDist = 20;
+      steps.forEach(function (st) {
+        var pts = [
+          { nodeType: 'step', nodeId: st.id, port: 'top', x: st.x + HALF, y: st.y - 5 },
+          { nodeType: 'step', nodeId: st.id, port: 'bottom', x: st.x + HALF, y: st.y + STEP_SIZE + 5 }
+        ];
+        pts.forEach(function (pt) {
+          var d = Math.hypot(pt.x - px, pt.y - py);
+          if (d < bestDist) { bestDist = d; best = pt; }
+        });
+      });
+      transitions.forEach(function (tr) {
+        var pts = [
+          { nodeType: 'transition', nodeId: tr.id, port: 'top', x: tr.x, y: tr.y - 11 },
+          { nodeType: 'transition', nodeId: tr.id, port: 'bottom', x: tr.x, y: tr.y + 11 }
+        ];
+        pts.forEach(function (pt) {
+          var d = Math.hypot(pt.x - px, pt.y - py);
+          if (d < bestDist) { bestDist = d; best = pt; }
+        });
+      });
+      return best;
+    }
+
+    function onMove(ev) {
+      if (self._pan) {
+        var wrap = self.container.querySelector('.g7-canvas-wrap');
+        if (wrap) {
+          var pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+          wrap.scrollLeft = self._pan.origScrollL - (pt.clientX - self._pan.startClientX);
+          wrap.scrollTop = self._pan.origScrollT - (pt.clientY - self._pan.startClientY);
+        }
+        return;
+      }
+      if (self._wireDrag) {
+        var wp = clientToSvg(ev);
+        if (Math.hypot(wp.x - self._wireDrag.x1, wp.y - self._wireDrag.y1) > 5) {
+          self._wireDrag.moved = true;
+        }
+        self._wireDrag.x2 = wp.x;
+        self._wireDrag.y2 = wp.y;
+        if (ev.cancelable) ev.preventDefault();
+        var previewLine = svg.querySelector('#g7-wire-preview');
+        if (previewLine) {
+          previewLine.setAttribute('x2', wp.x.toFixed(1));
+          previewLine.setAttribute('y2', wp.y.toFixed(1));
+        }
+        return;
+      }
+      if (!self._drag) return;
+      var p = clientToSvg(ev);
+      var dx = p.x - self._drag.startX;
+      var dy = p.y - (self._drag.startY || 0);
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) self._drag.moved = true;
+      if (!self._drag.moved) return;
+      if (ev.cancelable) ev.preventDefault();
+      if (self._drag.mode === 'lane') {
+        self._drag.node.loopLaneX = Math.max(12, Math.round(self._drag.origLaneX + dx));
+      } else {
+        // Placement 100% libre sans aimantation
+        self._drag.node.x = Math.max(24, Math.round(self._drag.origX + dx));
+        self._drag.node.y = Math.max(24, Math.round(self._drag.origY + dy));
+      }
+      self._redrawSvgInPlace();
+    }
+
+    function onEnd(ev) {
+      if (self._pan) {
+        self._pan = null;
+        svg.style.cursor = 'grab';
+        return;
+      }
+      if (self._wireDrag) {
+        var wd = self._wireDrag;
+        self._wireDrag = null;
+        if (wd.moved) {
+          var target = findNearestPort(wd.x2, wd.y2);
+          if (target) {
+            self.pendingPort = { nodeType: wd.nodeType, nodeId: wd.nodeId, port: wd.port };
+            self._handlePortClick(target.nodeType, target.nodeId, target.port);
+          } else {
+            self.render();
+          }
+        } else {
+          // Clic simple sur la poignée -> mode 2 clics
+          self._handlePortClick(wd.nodeType, wd.nodeId, wd.port);
+        }
+        return;
+      }
+      if (!self._drag) return;
+      var wasMoved = self._drag.moved;
+      var dragMode = self._drag.mode;
+      var draggedNode = self._drag.node;
+      var isStepDrag = (g.steps || []).indexOf(draggedNode) !== -1;
+      self._drag = null;
+      if (wasMoved) {
+        if (dragMode !== 'lane') {
+          self._resolveOverlap(draggedNode, isStepDrag, g);
+        }
+        self._notifyChange();
+        self.render();
+      }
+    }
+
+    svg.addEventListener('mousedown', function (ev) {
+      // Clic dans le vide + maintenir -> déplacement (pan) du canevas
+      if (ev.target === svg) {
+        var wrap = self.container.querySelector('.g7-canvas-wrap');
+        if (wrap) {
+          self._pan = {
+            startClientX: ev.clientX,
+            startClientY: ev.clientY,
+            origScrollL: wrap.scrollLeft,
+            origScrollT: wrap.scrollTop
+          };
+          svg.style.cursor = 'grabbing';
+        }
+      }
+    });
+    svg.addEventListener('mousemove', onMove);
+    svg.addEventListener('touchmove', onMove, { passive: false });
+    svg.addEventListener('mouseup', onEnd);
+    svg.addEventListener('touchend', onEnd);
+    svg.addEventListener('mouseleave', onEnd);
+    svg.addEventListener('click', function () {
+      if (self.pendingPort) {
+        self.pendingPort = null;
+        self.render();
+      }
+    });
+
+    // 1. Dessiner tous les liens (et doubles barres ET automatiques) — cliquables pour supprimer !
+    // Espacement automatique des segments horizontaux non apparentés pour éviter toute superposition
+    var usedHBands = []; // { y, x1, x2, owner }
+    function allocHorizontalY(preferredY, xA, xB, ownerKey, dir) {
+      var x1 = Math.min(xA, xB), x2 = Math.max(xA, xB);
+      if (x2 - x1 < 4) return preferredY;
+      var y = preferredY;
+      var stepDir = dir || 1;
+      for (var attempt = 0; attempt < 15; attempt++) {
+        var clash = false;
+        for (var i = 0; i < usedHBands.length; i++) {
+          var b = usedHBands[i];
+          if (b.owner === ownerKey) continue; // Même étape/transition -> partage autorisé
+          if (Math.abs(b.y - y) < 8 && x1 < b.x2 + 4 && x2 > b.x1 - 4) {
+            clash = true;
+            break;
+          }
+        }
+        if (!clash) break;
+        y += stepDir * 9;
+      }
+      usedHBands.push({ y: y, x1: x1, x2: x2, owner: ownerKey });
+      return y;
+    }
+
+    // Espacement automatique des flèches de remontée par étape cible (ne se superposent que si même étape cible)
+    var loopTargetOrder = [];
+    transitions.forEach(function (tr) {
+      var fSteps = tr.from.map(function (id) { return stepById[id]; }).filter(Boolean);
+      var tSteps = tr.to.map(function (id) { return stepById[id]; }).filter(Boolean);
+
+      // Amont (from -> transition)
+      if (fSteps.length > 1) {
+        // Convergence ET : double barre horizontale au-dessus de la transition, couvrant tx
+        var convY = tr.y - 18;
+        var minFx = Math.min(tr.x, Math.min.apply(null, fSteps.map(function (s) { return s.x + HALF; })));
+        var maxFx = Math.max(tr.x, Math.max.apply(null, fSteps.map(function (s) { return s.x + HALF; })));
+        svg.appendChild(el('line', { x1: minFx - 10, y1: convY, x2: maxFx + 10, y2: convY, stroke: '#0f172a', 'stroke-width': '2.2' }));
+        svg.appendChild(el('line', { x1: minFx - 10, y1: convY + 4, x2: maxFx + 10, y2: convY + 4, stroke: '#0f172a', 'stroke-width': '2.2' }));
+        svg.appendChild(el('line', { x1: tr.x, y1: convY + 4, x2: tr.x, y2: tr.y, stroke: '#334155', 'stroke-width': '1.8' }));
+        fSteps.forEach(function (fs) {
+          var sx = fs.x + HALF, sy = fs.y + STEP_SIZE;
+          var pathD = 'M ' + sx + ' ' + sy + ' L ' + sx + ' ' + convY;
+          addClickableLink(pathD, tr.id, 'from', fs.id, false);
+        });
+      } else if (fSteps.length === 1) {
+        var fs1 = fSteps[0];
+        var sx1 = fs1.x + HALF, sy1 = fs1.y + STEP_SIZE;
+        var pathD1;
+        if (tr.y >= sy1) {
+          var baseMidY1 = sy1 + Math.min(16, (tr.y - sy1) / 2);
+          var midY1 = allocHorizontalY(baseMidY1, sx1, tr.x, 'step_out_' + fs1.id, 1);
+          pathD1 = 'M ' + sx1 + ' ' + sy1 + ' L ' + sx1 + ' ' + midY1 + ' L ' + tr.x + ' ' + midY1 + ' L ' + tr.x + ' ' + tr.y;
+        } else {
+          // Remontée si transition placée plus haut que l'étape
+          var laneX1 = Math.min(sx1, tr.x) - 36;
+          var botY1 = allocHorizontalY(sy1 + 14, sx1, laneX1, 'step_out_' + fs1.id, 1);
+          var topY1 = allocHorizontalY(tr.y - 14, laneX1, tr.x, 'tr_in_' + tr.id, -1);
+          pathD1 = 'M ' + sx1 + ' ' + sy1 + ' L ' + sx1 + ' ' + botY1 + ' L ' + laneX1 + ' ' + botY1 + ' L ' + laneX1 + ' ' + topY1 + ' L ' + tr.x + ' ' + topY1 + ' L ' + tr.x + ' ' + tr.y;
+        }
+        addClickableLink(pathD1, tr.id, 'from', fs1.id, tr.y < sy1);
+      }
+
+      // Aval (transition -> to)
+      if (tSteps.length > 1) {
+        // Divergence ET : double barre horizontale sous la transition, couvrant tx
+        var divY = tr.y + 18;
+        var minTx = Math.min(tr.x, Math.min.apply(null, tSteps.map(function (s) { return s.x + HALF; })));
+        var maxTx = Math.max(tr.x, Math.max.apply(null, tSteps.map(function (s) { return s.x + HALF; })));
+        svg.appendChild(el('line', { x1: tr.x, y1: tr.y, x2: tr.x, y2: divY, stroke: '#334155', 'stroke-width': '1.8' }));
+        svg.appendChild(el('line', { x1: minTx - 10, y1: divY, x2: maxTx + 10, y2: divY, stroke: '#0f172a', 'stroke-width': '2.2' }));
+        svg.appendChild(el('line', { x1: minTx - 10, y1: divY + 4, x2: maxTx + 10, y2: divY + 4, stroke: '#0f172a', 'stroke-width': '2.2' }));
+        tSteps.forEach(function (ts) {
+          var dx = ts.x + HALF, dy = ts.y;
+          var pathD = 'M ' + dx + ' ' + (divY + 4) + ' L ' + dx + ' ' + dy;
+          addClickableLink(pathD, tr.id, 'to', ts.id, false);
+        });
+      } else if (tSteps.length === 1) {
+        var ts1 = tSteps[0];
+        var dx1 = ts1.x + HALF, dy1 = ts1.y;
+        var isUp = dy1 <= tr.y;
+        var pathD2;
+        if (!isUp) {
+          var baseMidY2 = dy1 - Math.min(16, (dy1 - tr.y) / 2);
+          var midY2 = allocHorizontalY(baseMidY2, tr.x, dx1, 'step_in_' + ts1.id, -1);
+          pathD2 = 'M ' + tr.x + ' ' + tr.y + ' L ' + tr.x + ' ' + midY2 + ' L ' + dx1 + ' ' + midY2 + ' L ' + dx1 + ' ' + dy1;
+        } else {
+          // Boucle retour ascendante avec flèche montante CEI 60848 déplaçable horizontalement
+          var targetIdx = loopTargetOrder.indexOf(ts1.id);
+          if (targetIdx === -1) { targetIdx = loopTargetOrder.length; loopTargetOrder.push(ts1.id); }
+          var defaultLaneX = Math.max(16, Math.min(tr.x, dx1) - 52 - targetIdx * 18);
+          var laneX2 = (typeof tr.loopLaneX === 'number') ? tr.loopLaneX : defaultLaneX;
+          var loopBotY = allocHorizontalY(tr.y + 18, tr.x, laneX2, 'tr_out_' + tr.id, 1);
+          var loopTopY = allocHorizontalY(dy1 - 16, laneX2, dx1, 'step_in_' + ts1.id, -1);
+          pathD2 = 'M ' + tr.x + ' ' + tr.y + ' L ' + tr.x + ' ' + loopBotY + ' L ' + laneX2 + ' ' + loopBotY + ' L ' + laneX2 + ' ' + loopTopY + ' L ' + dx1 + ' ' + loopTopY + ' L ' + dx1 + ' ' + dy1;
+          addClickableLink(pathD2, tr.id, 'to', ts1.id, true);
+
+          // Flèche montante CEI 60848 + poignée glissable horizontalement (ew-resize) sans bouger la transition
+          var ay = (loopBotY + loopTopY) / 2;
+          var arrowG = el('g', { style: 'cursor:ew-resize;' });
+          arrowG.appendChild(el('title', null, 'Glissez gauche/droite pour déplacer cette flèche de remontée'));
+          arrowG.appendChild(el('rect', { x: laneX2 - 9, y: ay - 12, width: 18, height: 24, rx: 4, fill: 'rgba(37, 99, 235, 0.08)' }));
+          arrowG.appendChild(el('polygon', {
+            points: (laneX2 - 5) + ',' + (ay + 6) + ' ' + (laneX2 + 5) + ',' + (ay + 6) + ' ' + laneX2 + ',' + (ay - 6),
+            fill: '#1e293b'
+          }));
+          arrowG.addEventListener('mousedown', function (ev) { startLaneDrag(tr, laneX2, ev); });
+          arrowG.addEventListener('touchstart', function (ev) { startLaneDrag(tr, laneX2, ev); }, { passive: false });
+          arrowG.addEventListener('click', function (ev) { ev.stopPropagation(); });
+          svg.appendChild(arrowG);
+          return;
+        }
+        addClickableLink(pathD2, tr.id, 'to', ts1.id, isUp);
+      }
+    });
+
+    function addClickableLink(d, trId, side, stepId) {
+      var isSel = self.selected && self.selected.type === 'link' &&
+        self.selected.trId === trId && self.selected.side === side && self.selected.stepId === stepId;
+      var lg = el('g', { style: 'cursor:pointer;' });
+      // Zone de clic large (12px) transparente pour sélectionner/supprimer facilement un lien
+      lg.appendChild(el('path', { d: d, fill: 'none', stroke: 'transparent', 'stroke-width': '12' }));
+      lg.appendChild(el('path', {
+        d: d, fill: 'none',
+        stroke: isSel ? '#dc2626' : '#334155',
+        'stroke-width': isSel ? '3' : '1.8'
+      }));
+      lg.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        self.pendingPort = null;
+        self.selected = { type: 'link', trId: trId, side: side, stepId: stepId };
+        self.render();
+      });
+      svg.appendChild(lg);
+    }
+
+    function shouldShowPorts(nodeType, nodeId) {
+      // Toujours afficher les poignées cibles pendant un glisser-relier ou un clic-relier en cours
+      if (self._wireDrag || self.pendingPort) return true;
+      if (!self.selected) return false;
+      if (self.selected.type === nodeType && self.selected.id === nodeId) return true;
+      if (self.selected.type === 'link') {
+        if (nodeType === 'transition' && self.selected.trId === nodeId) return true;
+        if (nodeType === 'step' && self.selected.stepId === nodeId) return true;
+      }
+      return false;
+    }
+
+    function drawPort(cx, cy, nodeType, nodeId, port) {
+      var isPending = (self.pendingPort &&
+        self.pendingPort.nodeType === nodeType &&
+        self.pendingPort.nodeId === nodeId &&
+        self.pendingPort.port === port) ||
+        (self._wireDrag &&
+        self._wireDrag.nodeType === nodeType &&
+        self._wireDrag.nodeId === nodeId &&
+        self._wireDrag.port === port);
+      var c = el('circle', {
+        cx: cx, cy: cy, r: isPending ? 6.5 : 5,
+        fill: isPending ? '#f59e0b' : '#ffffff',
+        stroke: isPending ? '#b45309' : '#2563eb',
+        'stroke-width': '2',
+        style: 'cursor:crosshair;'
+      });
+      c.appendChild(el('title', null, 'Glissez ou cliquez vers une autre poignée pour relier'));
+      c.addEventListener('mousedown', function (ev) { startWireDrag(nodeType, nodeId, port, cx, cy, ev); });
+      c.addEventListener('touchstart', function (ev) { startWireDrag(nodeType, nodeId, port, cx, cy, ev); }, { passive: false });
+      c.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      return c;
+    }
+
+    // 2. Dessiner les transitions (trait vertical noir continu + barre horizontale CEI 60848)
+    transitions.forEach(function (tr) {
+      var isSelected = self.selected && self.selected.type === 'transition' && self.selected.id === tr.id;
+      var tg = el('g', { class: 'g7-transition-group' + (isSelected ? ' is-selected' : ''), 'data-tr-id': tr.id, style: 'cursor:grab;' });
+
+      var recText = tr.receptivity || '1';
+      var recBgW = Math.min(220, Math.max(28, recText.length * 7.8 + 10));
+      // Zone cliquable transparente centrée sur la transition
+      tg.appendChild(el('rect', {
+        x: tr.x - 14, y: tr.y - 13, width: recBgW + 30, height: 26, rx: 4,
+        fill: isSelected ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
+        stroke: isSelected ? '#2563eb' : 'none',
+        'stroke-dasharray': isSelected ? '3,2' : 'none'
+      }));
+      // Fond blanc UNIQUEMENT derrière le texte (à droite), sans jamais masquer le trait vertical noir !
+      tg.appendChild(el('rect', {
+        x: tr.x + 13, y: tr.y - 9, width: recBgW, height: 18, rx: 3,
+        fill: 'rgba(255, 255, 255, 0.94)'
+      }));
+      // Trait vertical noir maintenu traversant la transition (norme CEI 60848)
+      tg.appendChild(el('line', {
+        x1: tr.x, y1: tr.y - 11, x2: tr.x, y2: tr.y + 11,
+        stroke: isSelected ? '#2563eb' : '#0f172a', 'stroke-width': '2'
+      }));
+      // Barre horizontale de transition CEI 60848
+      tg.appendChild(el('line', {
+        x1: tr.x - 11, y1: tr.y, x2: tr.x + 11, y2: tr.y,
+        stroke: isSelected ? '#2563eb' : '#0f172a', 'stroke-width': '3'
+      }));
+      tg.appendChild(el('text', {
+        x: tr.x + 16, y: tr.y + 4, class: 'g7-receptivity-text',
+        fill: isSelected ? '#1d4ed8' : '#0f172a'
+      }, recText));
+
+      // Poignées affichées uniquement si sélectionnée ou en cours de liaison
+      if (shouldShowPorts('transition', tr.id)) {
+        tg.appendChild(drawPort(tr.x, tr.y - 11, 'transition', tr.id, 'top'));
+        tg.appendChild(drawPort(tr.x, tr.y + 11, 'transition', tr.id, 'bottom'));
+      }
+
+      tg.addEventListener('mousedown', function (ev) { startDrag(tr, ev); });
+      tg.addEventListener('touchstart', function (ev) { startDrag(tr, ev); }, { passive: true });
+      tg.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        self.selected = { type: 'transition', id: tr.id };
+        self.render();
+      });
+      svg.appendChild(tg);
+    });
+
+    // 3. Dessiner les étapes (déplaçables + poignées haut/bas + actions)
+    steps.forEach(function (st) {
+      var isSelected = self.selected && self.selected.type === 'step' && self.selected.id === st.id;
+      var isActive = !!self.activeSteps[st.id];
+      var sg = el('g', {
+        class: 'g7-step-group' + (isSelected ? ' is-selected' : '') + (isActive ? ' is-active' : ''),
+        'data-step-id': st.id,
+        style: 'cursor:grab;'
+      });
+
+      sg.appendChild(el('rect', {
+        x: st.x, y: st.y, width: STEP_SIZE, height: STEP_SIZE,
+        fill: isActive ? '#dbeafe' : '#ffffff',
+        stroke: isSelected ? '#2563eb' : (isActive ? '#1d4ed8' : '#0f172a'),
+        'stroke-width': isSelected ? '2.8' : '2'
+      }));
+      if (st.initial) {
+        sg.appendChild(el('rect', {
+          x: st.x + 4, y: st.y + 4, width: STEP_SIZE - 8, height: STEP_SIZE - 8,
+          fill: 'none', stroke: isSelected ? '#2563eb' : (isActive ? '#1d4ed8' : '#0f172a'), 'stroke-width': '1.5'
+        }));
+      }
+      sg.appendChild(el('text', { x: st.x + HALF, y: st.y + HALF + 5, 'text-anchor': 'middle', class: 'g7-step-num' }, st.id));
+      sg.appendChild(el('circle', {
+        cx: st.x + HALF, cy: st.y + STEP_SIZE - 8, r: 4.5, class: 'g7-token',
+        fill: isActive ? '#2563eb' : 'transparent'
+      }));
+
+      // Actions à droite
+      var actions = st.actions || [];
+      if (actions.length > 0) {
+        var actX = st.x + STEP_SIZE + 14;
+        var actH = 26;
+        var startY = st.y + HALF - (actions.length * actH) / 2;
+        sg.appendChild(el('line', { x1: st.x + STEP_SIZE, y1: st.y + HALF, x2: actX, y2: st.y + HALF, stroke: '#334155', 'stroke-width': '1.6' }));
+        actions.forEach(function (act, aIdx) {
+          var label = self._formatActionLabel(act);
+          var boxW = Math.max(84, label.length * 7.8 + 20);
+          var ay = startY + aIdx * actH;
+          sg.appendChild(el('rect', {
+            x: actX, y: ay, width: boxW, height: actH,
+            fill: isActive ? '#eff6ff' : '#f8fafc',
+            stroke: isActive ? '#2563eb' : '#334155', 'stroke-width': '1.5'
+          }));
+          if (act.type === 'forcing') {
+            sg.appendChild(el('rect', {
+              x: actX + 2.5, y: ay + 2.5, width: boxW - 5, height: actH - 5,
+              fill: 'none', stroke: isActive ? '#2563eb' : '#334155', 'stroke-width': '1.1'
+            }));
+          }
+          sg.appendChild(el('text', { x: actX + 8, y: ay + 17, class: 'g7-action-text' }, label));
+        });
+      }
+
+      // Poignées affichées uniquement si l'étape est sélectionnée ou pendant une liaison
+      if (shouldShowPorts('step', st.id)) {
+        sg.appendChild(drawPort(st.x + HALF, st.y - 5, 'step', st.id, 'top'));
+        sg.appendChild(drawPort(st.x + HALF, st.y + STEP_SIZE + 5, 'step', st.id, 'bottom'));
+      }
+
+      sg.addEventListener('mousedown', function (ev) { startDrag(st, ev); });
+      sg.addEventListener('touchstart', function (ev) { startDrag(st, ev); }, { passive: true });
+      sg.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        self.selected = { type: 'step', id: st.id };
+        self.render();
+      });
+      svg.appendChild(sg);
+    });
+
+    // Fil élastique de prévisualisation pendant un cliquer-glisser de liaison
+    if (self._wireDrag) {
+      svg.appendChild(el('line', {
+        id: 'g7-wire-preview',
+        x1: self._wireDrag.x1, y1: self._wireDrag.y1,
+        x2: self._wireDrag.x2, y2: self._wireDrag.y2,
+        stroke: '#2563eb', 'stroke-width': '2.2', 'stroke-dasharray': '5,4',
+        'pointer-events': 'none'
+      }));
+    }
+
+    return svg;
+  };
+
+  GrafcetEditor.prototype._redrawSvgInPlace = function () {
+    var wrap = this.container.querySelector('.g7-canvas-wrap');
+    if (!wrap) return;
+    var scrollL = wrap.scrollLeft, scrollT = wrap.scrollTop;
+    wrap.innerHTML = '';
+    wrap.appendChild(this._renderSvgDiagram());
+    wrap.scrollLeft = scrollL;
+    wrap.scrollTop = scrollT;
+  };
+
+  GrafcetEditor.prototype._updateLiveTokens = function () {
+    if (!this.container) return;
+    var groups = this.container.querySelectorAll('.g7-step-group');
+    for (var i = 0; i < groups.length; i++) {
+      var sid = groups[i].getAttribute('data-step-id');
+      var active = !!this.activeSteps[sid];
+      groups[i].classList.toggle('is-active', active);
+      var rect = groups[i].querySelector('rect');
+      var token = groups[i].querySelector('.g7-token');
+      if (rect) rect.setAttribute('fill', active ? '#dbeafe' : '#ffffff');
+      if (token) token.setAttribute('fill', active ? '#2563eb' : 'transparent');
+    }
+    var varChips = this.container.querySelectorAll('[data-var-live]');
+    for (var v = 0; v < varChips.length; v++) {
+      var vn = varChips[v].getAttribute('data-var-live');
+      if (Object.prototype.hasOwnProperty.call(this.liveVars, vn)) {
+        varChips[v].textContent = vn + ' = ' + this.liveVars[vn];
+      }
+    }
+  };
+
+  GrafcetEditor.prototype._renderInspector = function () {
+    var self = this;
+    var panel = document.createElement('div');
+    panel.className = 'g7-inspector';
+
+    if (!this.selected) {
+      panel.innerHTML = '<p class="g7-muted">Cliquez sur une étape, une transition ou un lien (glissez librement les éléments ; cliquez sur deux poignées bleues pour relier).</p>';
+      return panel;
+    }
+
+    var g = this.getCurrentGrafcet();
+
+    if (this.selected.type === 'link') {
+      var linkHead = document.createElement('div');
+      linkHead.className = 'g7-inspector-head';
+      linkHead.innerHTML = '<strong>Lien sélectionné :</strong> ' +
+        (this.selected.side === 'from' ? ('Étape ' + this.selected.stepId + ' → ' + this.selected.trId) : (this.selected.trId + ' → Étape ' + this.selected.stepId));
+      panel.appendChild(linkHead);
+      var delL = document.createElement('button');
+      delL.type = 'button';
+      delL.className = 'g7-btn g7-btn-danger g7-btn-sm';
+      delL.textContent = 'Supprimer ce lien';
+      delL.addEventListener('click', function () { self.deleteSelected(); });
+      panel.appendChild(delL);
+      return panel;
+    }
+
+    if (this.selected.type === 'step') {
+      var st = g.steps.find(function (s) { return s.id === self.selected.id; });
+      if (!st) return panel;
+
+      var header = document.createElement('div');
+      header.className = 'g7-inspector-head';
+      header.innerHTML = '<strong>Étape ' + st.id + (st.initial ? ' (Initiale)' : '') + '</strong>';
+      panel.appendChild(header);
+
+      var list = document.createElement('div');
+      list.className = 'g7-action-list';
+      if (!st.actions || st.actions.length === 0) {
+        var empty = document.createElement('span');
+        empty.className = 'g7-muted';
+        empty.textContent = 'Aucune action associée (étape d\'attente).';
+        list.appendChild(empty);
+      } else {
+        st.actions.forEach(function (act, idx) {
+          var chip = document.createElement('span');
+          chip.className = 'g7-action-chip';
+          chip.textContent = self._formatActionLabel(act) + ' ';
+          var rm = document.createElement('button');
+          rm.type = 'button'; rm.className = 'g7-chip-del'; rm.textContent = '×';
+          rm.addEventListener('click', function () { st.actions.splice(idx, 1); self._notifyChange(); self.render(); });
+          chip.appendChild(rm);
+          list.appendChild(chip);
+        });
+      }
+      panel.appendChild(list);
+
+      var palTitle = document.createElement('div');
+      palTitle.className = 'g7-pal-label';
+      palTitle.textContent = 'Actions continues (cliquez pour ajouter/retirer) :';
+      panel.appendChild(palTitle);
+
+      var pal = document.createElement('div');
+      pal.className = 'g7-palette';
+      var outputs = (this.exercise && this.exercise.io && this.exercise.io.outputs) || [];
+      outputs.forEach(function (outDef) {
+        var existsIdx = (st.actions || []).findIndex(function (a) { return a.type === 'continuous' && a.target === outDef.name; });
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'g7-pal-btn g7-pal-out' + (existsIdx !== -1 ? ' is-on' : '');
+        btn.textContent = outDef.name;
+        btn.title = outDef.role || outDef.name;
+        btn.addEventListener('click', function () {
+          st.actions = st.actions || [];
+          if (existsIdx !== -1) st.actions.splice(existsIdx, 1);
+          else st.actions.push({ type: 'continuous', target: outDef.name });
+          self._notifyChange();
+          self.render();
+        });
+        pal.appendChild(btn);
+      });
+      panel.appendChild(pal);
+
+      if (this._allowed('storedActions') || this._allowed('conditionalActions') || this._allowed('forcing')) {
+        var advTitle = document.createElement('div');
+        advTitle.className = 'g7-pal-label';
+        advTitle.textContent = 'Action mémorisée (S / R), calcul (:=), conditionnelle ou forçage CEI 60848 :';
+        panel.appendChild(advTitle);
+
+        var advRow = document.createElement('div');
+        advRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;';
+        var typeSel = document.createElement('select');
+        typeSel.className = 'g7-btn g7-btn-sm';
+        if (this._allowed('storedActions')) {
+          typeSel.innerHTML += '<option value="set">S — Set (Mise à 1)</option>';
+          typeSel.innerHTML += '<option value="reset">R — Reset (Mise à 0)</option>';
+          typeSel.innerHTML += '<option value="stored_act">Affectation / Calcul (:=)</option>';
+        }
+        if (this._allowed('conditionalActions')) typeSel.innerHTML += '<option value="conditional">Conditionnelle [C]</option>';
+        if (this._allowed('forcing')) typeSel.innerHTML += '<option value="forcing">Forçage CEI 60848 (F/G:{...})</option>';
+
+        var boolTargets = outputs.map(function (o) { return o.name; })
+          .concat((this.doc.variables || []).filter(function (v) { return v.type === 'BOOL'; }).map(function (v) { return v.name; }));
+        var srSel = document.createElement('select');
+        srSel.className = 'g7-btn g7-btn-sm';
+        boolTargets.forEach(function (name) {
+          var o = document.createElement('option'); o.value = name; o.textContent = name; srSel.appendChild(o);
+        });
+
+        var targetInp = document.createElement('input');
+        targetInp.type = 'text'; targetInp.className = 'g7-rec-input'; targetInp.style.minWidth = '160px';
+        var condInp = document.createElement('input');
+        condInp.type = 'text'; condInp.className = 'g7-rec-input'; condInp.style.maxWidth = '130px'; condInp.placeholder = 'Condition';
+
+        function syncAdv() {
+          var t = typeSel.value;
+          var isSR = (t === 'set' || t === 'reset');
+          srSel.style.display = isSR ? 'inline-block' : 'none';
+          targetInp.style.display = isSR ? 'none' : 'inline-block';
+          condInp.style.display = (t === 'conditional') ? 'inline-block' : 'none';
+          if (t === 'conditional') targetInp.placeholder = 'Actionneur (ex: MONTER)';
+          else if (t === 'stored_act') targetInp.placeholder = 'Calcul INT (ex: NIV := NIV + 1)';
+          else if (t === 'forcing') targetInp.placeholder = 'Ex: G1{INIT}, G1{}, G1{*}, G1{10}';
+        }
+        typeSel.addEventListener('change', syncAdv);
+        syncAdv();
+
+        var addAdvBtn = document.createElement('button');
+        addAdvBtn.type = 'button'; addAdvBtn.className = 'g7-btn g7-btn-primary g7-btn-sm'; addAdvBtn.textContent = '+ Ajouter';
+        addAdvBtn.addEventListener('click', function () {
+          var t = typeSel.value;
+          var val = (t === 'set' || t === 'reset') ? srSel.value : targetInp.value.trim();
+          if (!val) return;
+          st.actions.push({ type: t, target: val, condition: condInp.value.trim() });
+          self._notifyChange();
+          self.render();
+        });
+        advRow.appendChild(typeSel); advRow.appendChild(srSel); advRow.appendChild(targetInp); advRow.appendChild(condInp); advRow.appendChild(addAdvBtn);
+        panel.appendChild(advRow);
+      }
+
+    } else if (this.selected.type === 'transition') {
+      var tr = g.transitions.find(function (t) { return t.id === self.selected.id; });
+      if (!tr) return panel;
+
+      var tHead = document.createElement('div');
+      tHead.className = 'g7-inspector-head';
+      tHead.innerHTML = '<strong>Transition ' + tr.id + ' (' + (tr.from.join(',') || '?') + ' → ' + (tr.to.join(',') || '?') + ')</strong>';
+      panel.appendChild(tHead);
+
+      if (tr.from.length > 0 || tr.to.length > 0) {
+        var linksRow = document.createElement('div');
+        linksRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;font-size:11.5px;';
+        linksRow.appendChild(document.createTextNode('Amont : '));
+        tr.from.forEach(function (fid, idx) {
+          var c = document.createElement('span'); c.className = 'g7-action-chip'; c.textContent = 'X' + fid + ' ';
+          var x = document.createElement('button'); x.type = 'button'; x.className = 'g7-chip-del'; x.textContent = '×';
+          x.addEventListener('click', function () { tr.from.splice(idx, 1); self._notifyChange(); self.render(); });
+          c.appendChild(x); linksRow.appendChild(c);
+        });
+        linksRow.appendChild(document.createTextNode(' | Aval : '));
+        tr.to.forEach(function (tid, idx) {
+          var c = document.createElement('span'); c.className = 'g7-action-chip'; c.textContent = 'X' + tid + ' ';
+          var x = document.createElement('button'); x.type = 'button'; x.className = 'g7-chip-del'; x.textContent = '×';
+          x.addEventListener('click', function () { tr.to.splice(idx, 1); self._notifyChange(); self.render(); });
+          c.appendChild(x); linksRow.appendChild(c);
+        });
+        panel.appendChild(linksRow);
+      }
+
+      var inputRow = document.createElement('div');
+      inputRow.className = 'g7-rec-row';
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.className = 'g7-rec-input'; inp.value = tr.receptivity || '';
+      inp.placeholder = 'Réceptivité CEI 60848 (ex: DCY • S2)';
+      var statusMsg = document.createElement('div');
+      statusMsg.className = 'g7-rec-status';
+
+      function updateRec(val) {
+        tr.receptivity = val;
+        var check = global.IEC60848Parser.validateReceptivity(val);
+        statusMsg.textContent = check.ok ? 'Syntaxe CEI 60848 valide' : ('Erreur : ' + check.error);
+        statusMsg.className = 'g7-rec-status ' + (check.ok ? 'is-ok' : 'is-err');
+        self._notifyChange();
+        var txtNode = self.container.querySelector('[data-tr-id="' + tr.id + '"] .g7-receptivity-text');
+        if (txtNode) txtNode.textContent = val || '1';
+      }
+
+      inp.addEventListener('input', function () { updateRec(inp.value); });
+      var clrBtn = document.createElement('button');
+      clrBtn.type = 'button'; clrBtn.className = 'g7-btn g7-btn-sm'; clrBtn.textContent = 'Effacer';
+      clrBtn.addEventListener('click', function () { inp.value = ''; updateRec(''); inp.focus(); });
+      inputRow.appendChild(inp); inputRow.appendChild(clrBtn);
+      panel.appendChild(inputRow); panel.appendChild(statusMsg);
+
+      var initCheck = global.IEC60848Parser.validateReceptivity(tr.receptivity || '1');
+      statusMsg.textContent = initCheck.ok ? 'Syntaxe CEI 60848 valide' : ('Erreur : ' + initCheck.error);
+      statusMsg.className = 'g7-rec-status ' + (initCheck.ok ? 'is-ok' : 'is-err');
+
+      function appendToken(tok) {
+        var cur = inp.value.trim();
+        var sep = (cur !== '' && tok !== '•' && tok !== '+' && !/^[•+/(↑↓\[]$/.test(cur.slice(-1))) ? ' ' : '';
+        inp.value = ((cur === '1' && tok !== '•' && tok !== '+') ? tok : (cur + sep + tok)).trim();
+        updateRec(inp.value);
+        inp.focus();
+      }
+
+      var palIn = document.createElement('div');
+      palIn.className = 'g7-palette';
+      ((this.exercise && this.exercise.io && this.exercise.io.inputs) || []).forEach(function (inDef) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'g7-pal-btn g7-pal-in';
+        b.textContent = inDef.name; b.title = inDef.role || inDef.name;
+        b.addEventListener('click', function () { appendToken(inDef.name); });
+        palIn.appendChild(b);
+      });
+      panel.appendChild(palIn);
+
+      var palOp = document.createElement('div');
+      palOp.className = 'g7-palette';
+      var ops = [{ label: '• (ET)', val: '• ' }];
+      if (this._allowed('or')) ops.push({ label: '+ (OU)', val: '+ ' });
+      if (this._allowed('not')) ops.push({ label: '/ (NON)', val: '/' });
+      if (this._allowed('edges')) { ops.push({ label: '↑ (Front M)', val: '↑' }); ops.push({ label: '↓ (Front D)', val: '↓' }); }
+      if (this._allowed('timers')) { var f0 = tr.from[0] || '0'; ops.push({ label: '(t/X' + f0 + ')', val: '(3s/X' + f0 + ')' }); }
+      if (this._allowed('comparisons')) {
+        ops.push({ label: '[ = ]', val: '[A = B]' }); ops.push({ label: '[ ≠ ]', val: '[A ≠ B]' });
+        ops.push({ label: '[ < ]', val: '[A < B]' }); ops.push({ label: '[ > ]', val: '[A > B]' });
+      }
+      if (this._allowed('alwaysTrue')) ops.push({ label: '1 (Toujours vrai)', val: '1' });
+      ops.forEach(function (op) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'g7-pal-btn g7-pal-op'; b.textContent = op.label;
+        b.addEventListener('click', function () { appendToken(op.val); });
+        palOp.appendChild(b);
+      });
+      panel.appendChild(palOp);
+
+      if (this._allowed('variables') && this.doc.variables && this.doc.variables.length > 0) {
+        var palVar = document.createElement('div'); palVar.className = 'g7-palette';
+        this.doc.variables.forEach(function (vd) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'g7-pal-btn g7-pal-in'; b.textContent = vd.name;
+          b.addEventListener('click', function () { appendToken(vd.name); });
+          palVar.appendChild(b);
+        });
+        panel.appendChild(palVar);
+      }
+      if (this._allowed('multiGrafcet') || this._allowed('stepVars')) {
+        var palSteps = document.createElement('div'); palSteps.className = 'g7-palette';
+        this.doc.grafcets.forEach(function (gr) {
+          (gr.steps || []).slice(0, 14).forEach(function (stItem) {
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'g7-pal-btn g7-pal-op'; b.textContent = 'X' + stItem.id;
+            b.addEventListener('click', function () { appendToken('X' + stItem.id); });
+            palSteps.appendChild(b);
+          });
+        });
+        panel.appendChild(palSteps);
+      }
+    }
+
+    return panel;
+  };
+
+  GrafcetEditor.prototype.render = function () {
+    var self = this;
+    // Préserver la position de défilement (l'écran ne saute plus à chaque modification !)
+    var prevWrap = this.container.querySelector('.g7-canvas-wrap');
+    var prevScrollL = prevWrap ? prevWrap.scrollLeft : 0;
+    var prevScrollT = prevWrap ? prevWrap.scrollTop : 0;
+    this.container.innerHTML = '';
+
+    // 1. Onglets multi-GRAFCET (optionnels — vous pouvez aussi tout poser sur la même page !)
+    if (this._allowed('multiGrafcet') || this.doc.grafcets.length > 1) {
+      var tabs = document.createElement('div');
+      tabs.className = 'g7-grafcet-tabs';
+      this.doc.grafcets.forEach(function (gr, idx) {
+        var tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'g7-gtab' + (idx === self.activeGrafcetIndex ? ' is-active' : '');
+        tab.textContent = gr.name || gr.id;
+        tab.addEventListener('click', function () {
+          self.activeGrafcetIndex = idx;
+          self._ensureCoordinates(gr);
+          self.selected = gr.steps.length ? { type: 'step', id: gr.steps[0].id } : null;
+          self.pendingPort = null;
+          self.render();
+        });
+        if (self.doc.grafcets.length > 1) {
+          var delG = document.createElement('span');
+          delG.textContent = ' ×';
+          delG.title = 'Supprimer ce GRAFCET';
+          delG.style.cssText = 'color:#b91c1c;font-weight:800;margin-left:4px;cursor:pointer;';
+          delG.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (self.doc.grafcets.length <= 1) return;
+            self.doc.grafcets.splice(idx, 1);
+            if (self.activeGrafcetIndex >= self.doc.grafcets.length) {
+              self.activeGrafcetIndex = self.doc.grafcets.length - 1;
+            }
+            var curG = self.getCurrentGrafcet();
+            self.selected = curG.steps.length ? { type: 'step', id: curG.steps[0].id } : null;
+            self.pendingPort = null;
+            self._notifyChange();
+            self.render();
+          });
+          tab.appendChild(delG);
+        }
+        tabs.appendChild(tab);
+      });
+      if (this._allowed('multiGrafcet')) {
+        var addG = document.createElement('button');
+        addG.type = 'button'; addG.className = 'g7-gtab'; addG.textContent = '+ Onglet GRAFCET';
+        addG.addEventListener('click', function () { self.addGrafcet(); });
+        tabs.appendChild(addG);
+      }
+      this.container.appendChild(tabs);
+    }
+
+    // 2. Barre d'outils libre & intuitive
+    var toolbar = document.createElement('div');
+    toolbar.className = 'g7-toolbar';
+    function mkBtn(label, cls, onClick, disabled) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'g7-btn ' + (cls || ''); b.textContent = label;
+      if (disabled) b.disabled = true;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    var isStepSel = this.selected && this.selected.type === 'step';
+    toolbar.appendChild(mkBtn('+ Étape', 'g7-btn-primary', function () { self.addFreeStep(false); }, false));
+    toolbar.appendChild(mkBtn('+ Étape initiale', '', function () { self.addFreeStep(true); }, false));
+    toolbar.appendChild(mkBtn('+ Transition', '', function () { self.addFreeTransition(); }, false));
+    toolbar.appendChild(mkBtn('+ Suite rapide', '', function () { self.addLinearStep(); }, false));
+    toolbar.appendChild(mkBtn('Initiale ON/OFF', '', function () { self.toggleInitialStep(); }, !isStepSel));
+    toolbar.appendChild(mkBtn('Supprimer', 'g7-btn-danger', function () { self.deleteSelected(); }, !this.selected));
+
+    var zoomGroup = document.createElement('span');
+    zoomGroup.style.cssText = 'margin-left:auto;display:inline-flex;align-items:center;gap:4px;';
+    zoomGroup.appendChild(mkBtn('−', 'g7-btn-sm', function () { self.zoom = Math.max(0.4, +(self.zoom - 0.15).toFixed(2)); self.render(); }, false));
+    zoomGroup.appendChild(mkBtn(Math.round(this.zoom * 100) + '%', 'g7-btn-sm', function () { self.zoom = 1.0; self.render(); }, false));
+    zoomGroup.appendChild(mkBtn('+', 'g7-btn-sm', function () { self.zoom = Math.min(1.8, +(self.zoom + 0.15).toFixed(2)); self.render(); }, false));
+    toolbar.appendChild(zoomGroup);
+    this.container.appendChild(toolbar);
+
+    // 2b. Barre Variables (formulaire inline sans window.prompt)
+    if (this._allowed('variables')) {
+      var vBar = document.createElement('div');
+      vBar.style.cssText = 'padding:6px 10px;background:#f8fafc;border-bottom:1px solid #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;';
+      var vLbl = document.createElement('strong'); vLbl.textContent = 'Variables :'; vBar.appendChild(vLbl);
+      (this.doc.variables || []).forEach(function (vd, idx) {
+        var chip = document.createElement('span'); chip.className = 'g7-action-chip';
+        var txt = document.createElement('span'); txt.setAttribute('data-var-live', vd.name);
+        var curVal = Object.prototype.hasOwnProperty.call(self.liveVars, vd.name) ? self.liveVars[vd.name] : vd.initial;
+        txt.textContent = vd.name + ' = ' + curVal;
+        chip.appendChild(txt);
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'g7-chip-del'; del.textContent = '×';
+        del.addEventListener('click', function () { self.doc.variables.splice(idx, 1); self._notifyChange(); self.render(); });
+        chip.appendChild(del); vBar.appendChild(chip);
+      });
+      var vNameInp = document.createElement('input'); vNameInp.type = 'text'; vNameInp.className = 'g7-rec-input';
+      vNameInp.style.cssText = 'width:110px;padding:3px 6px;font-size:12px;'; vNameInp.placeholder = 'Nom (ex: NIV)';
+      var vTypeSel = document.createElement('select'); vTypeSel.className = 'g7-btn g7-btn-sm';
+      vTypeSel.innerHTML = '<option value="BOOL">BOOL</option><option value="INT">INT</option>';
+      var vInitInp = document.createElement('input'); vInitInp.type = 'number'; vInitInp.className = 'g7-rec-input';
+      vInitInp.style.cssText = 'width:62px;padding:3px 6px;font-size:12px;display:none;'; vInitInp.value = '0';
+      vTypeSel.addEventListener('change', function () { vInitInp.style.display = vTypeSel.value === 'INT' ? 'inline-block' : 'none'; });
+      var addVBtn = document.createElement('button'); addVBtn.type = 'button'; addVBtn.className = 'g7-btn g7-btn-primary g7-btn-sm'; addVBtn.textContent = '+ Ajouter';
+      addVBtn.addEventListener('click', function () {
+        var name = vNameInp.value.trim();
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return;
+        self.doc.variables = self.doc.variables || [];
+        if (self.doc.variables.some(function (v) { return v.name === name; })) return;
+        var type = vTypeSel.value;
+        self.doc.variables.push({ name: name, type: type, initial: type === 'INT' ? (parseInt(vInitInp.value, 10) || 0) : 0 });
+        self._notifyChange(); self.render();
+      });
+      vBar.appendChild(vNameInp); vBar.appendChild(vTypeSel); vBar.appendChild(vInitInp); vBar.appendChild(addVBtn);
+      this.container.appendChild(vBar);
+    }
+
+    if (this.pendingPort) {
+      var pBanner = document.createElement('div');
+      pBanner.className = 'g7-loop-banner';
+      pBanner.textContent = 'Poignée sélectionnée (' + (this.pendingPort.nodeType === 'step' ? 'Étape ' : 'Transition ') + this.pendingPort.nodeId + ' — ' + (this.pendingPort.port === 'top' ? 'haut' : 'bas') + ') : cliquez maintenant sur une autre poignée bleue pour créer la liaison.';
+      this.container.appendChild(pBanner);
+    }
+
+    // 3. Canevas SVG libre (restauration immédiate du scroll pour que l'écran ne bouge pas)
+    var canvasWrap = document.createElement('div');
+    canvasWrap.className = 'g7-canvas-wrap';
+    canvasWrap.appendChild(this._renderSvgDiagram());
+    this.container.appendChild(canvasWrap);
+    canvasWrap.scrollLeft = prevScrollL;
+    canvasWrap.scrollTop = prevScrollT;
+
+    // 4. Inspecteur contextuel
+    this.container.appendChild(this._renderInspector());
+  };
+
+  global.GrafcetEditor = GrafcetEditor;
+  global.createEmptyGrafcetDocument = createEmptyDocument;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Exercice 01 : Déplacement d'un wagonnet (Niveau 1 — Débutant)
+// AUCUNE solution n'est présente dans ce module.
+(function (global) {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Positions normalisées des 4 capteurs sur le rail [0..1]
+  var POS_S2 = 0.12;
+  var POS_S3 = 0.37;
+  var POS_S4 = 0.63;
+  var POS_S5 = 0.88;
+  var SENSOR_TOL = 0.025;
+  var SPEED = 0.24; // unités de rail par seconde à vitesse 1x
+
+  var ex01 = {
+    id: 'ex01_wagonnet',
+    number: '01',
+    title: 'Déplacement d\'un wagonnet',
+    level: 'Niveau 1 — Débutant',
+    notions: 'Séquence linéaire, CI, actions continues',
+
+    // Masquage progressif de l'éditeur (strictement conforme à la fiche 01)
+    allowedBlocks: {
+      linear: true,
+      loop: true,
+      and: true,
+      or: true,
+      not: true,
+      ou: false,
+      et: false,
+      timers: false,
+      edges: false,
+      comparisons: false,
+      variables: false,
+      storedActions: false,
+      conditionalActions: false,
+      forcing: false,
+      multiGrafcet: true,
+      stepVars: true,
+      alwaysTrue: false
+    },
+
+    statementHtml:
+      '<p>Un wagonnet se déplace sur un rail horizontal entre quatre positions repérées par les capteurs de fin de course <strong>S2, S3, S4 et S5</strong> (de gauche à droite).</p>' +
+      '<p>Au repos, le wagonnet est à gauche, en <strong>S2</strong>.</p>' +
+      '<p>Un appui sur le bouton <strong>DCY</strong> (Départ cycle) lorsque le wagonnet est en position initiale lance le cycle suivant :</p>' +
+      '<ol>' +
+      '<li>Déplacement vers la droite jusqu\'en <strong>S4</strong>.</li>' +
+      '<li>Déplacement vers la gauche jusqu\'en <strong>S3</strong>.</li>' +
+      '<li>Déplacement vers la droite jusqu\'en <strong>S5</strong>.</li>' +
+      '<li>Retour vers la gauche jusqu\'en <strong>S2</strong> (fin du cycle).</li>' +
+      '</ol>',
+
+    io: {
+      inputs: [
+        { name: 'DCY', type: 'BOOL', address: '%IX0.0', role: 'Bouton-poussoir Départ cycle (NO, pupitre)' },
+        { name: 'S2', type: 'BOOL', address: '%IX0.1', role: 'Fin de course — Position initiale (extrême gauche)' },
+        { name: 'S3', type: 'BOOL', address: '%IX0.2', role: 'Fin de course — Position intermédiaire gauche' },
+        { name: 'S4', type: 'BOOL', address: '%IX0.3', role: 'Fin de course — Position intermédiaire droite' },
+        { name: 'S5', type: 'BOOL', address: '%IX0.4', role: 'Fin de course — Position extrême droite' },
+        { name: 'AT', type: 'BOOL', address: '%IX0.5', role: 'Bouton Arrêt (pupitre standard)' },
+        { name: 'AU', type: 'BOOL', address: '%IX0.6', role: 'Arrêt d\'Urgence accrochable (1 = déclenché)' }
+      ],
+      outputs: [
+        { name: 'GAUCHE', type: 'BOOL', address: '%QX0.1', role: 'Commande moteur sens gauche (contacteur — action continue)' },
+        { name: 'DROITE', type: 'BOOL', address: '%QX0.0', role: 'Commande moteur sens droite (contacteur — action continue)' }
+      ]
+    },
+
+    qcm: [
+      {
+        question: '1. Comment se comporte le moteur du wagonnet si l\'ordre DROITE repasse à 0 en cours de trajet ?',
+        options: [
+          'Il continue jusqu\'au capteur suivant.',
+          'Il s\'arrête immédiatement (action continue).',
+          'Il revient automatiquement en S2.'
+        ],
+        correctIndex: 1,
+        explanation: 'Un contacteur moteur est une action continue (monostable) : dès que l\'ordre retombe à 0, le moteur n\'est plus alimenté et s\'arrête immédiatement.'
+      },
+      {
+        question: '2. Quel est le risque électrique si l\'on active DROITE et GAUCHE en même temps sur un moteur deux sens de marche ?',
+        options: [
+          'Le wagonnet va deux fois plus vite.',
+          'Un court-circuit entre phases (en l\'absence de verrouillage matériel).',
+          'Aucun risque, le premier ordre est prioritaire.'
+        ],
+        correctIndex: 1,
+        explanation: 'L\'inversion de sens d\'un moteur triphasé inverse deux phases : fermer simultanément les deux contacteurs provoque un court-circuit franc.'
+      },
+      {
+        question: '3. Pour démarrer le cycle, quelle condition initiale doit être vérifiée en plus de l\'appui sur DCY ?',
+        options: [
+          'S5 doit être actif.',
+          'Aucune, DCY suffit.',
+          'Le wagonnet doit être en S2 (DCY • S2).'
+        ],
+        correctIndex: 2,
+        explanation: 'La condition initiale garantit que le système démarre dans une position connue et sûre : ici le wagonnet doit être sur S2.'
+      }
+    ],
+
+    createPO: function () {
+      var state = {
+        x: POS_S2,
+        fault: null,
+        movingDir: 0
+      };
+
+      function getSensors() {
+        return {
+          S2: Math.abs(state.x - POS_S2) <= SENSOR_TOL,
+          S3: Math.abs(state.x - POS_S3) <= SENSOR_TOL,
+          S4: Math.abs(state.x - POS_S4) <= SENSOR_TOL,
+          S5: Math.abs(state.x - POS_S5) <= SENSOR_TOL
+        };
+      }
+
+      function reset() {
+        state.x = POS_S2;
+        state.fault = null;
+        state.movingDir = 0;
+      }
+
+      function step(outputs, dt, auActive) {
+        if (auActive) {
+          state.movingDir = 0;
+          return { sensors: getSensors(), fault: state.fault };
+        }
+        if (state.fault) {
+          state.movingDir = 0;
+          return { sensors: getSensors(), fault: state.fault };
+        }
+
+        var droite = !!outputs.DROITE;
+        var gauche = !!outputs.GAUCHE;
+
+        if (droite && gauche) {
+          state.movingDir = 0;
+          return { sensors: getSensors(), fault: 'Ordre contradictoire : DROITE et GAUCHE actifs simultanément (relâchez l\'un des deux ordres).' };
+        }
+
+        if (droite) {
+          state.movingDir = 1;
+          state.x += SPEED * dt;
+          if (state.x > POS_S5 + 0.04) {
+            state.x = POS_S5 + 0.04;
+            state.movingDir = 0;
+            state.fault = 'Dépassement de course : butée mécanique droite atteinte au-delà de S5 !';
+          }
+        } else if (gauche) {
+          state.movingDir = -1;
+          state.x -= SPEED * dt;
+          if (state.x < POS_S2 - 0.04) {
+            state.x = POS_S2 - 0.04;
+            state.movingDir = 0;
+            state.fault = 'Dépassement de course : butée mécanique gauche atteinte au-delà de S2 !';
+          }
+        } else {
+          state.movingDir = 0;
+        }
+
+        return { sensors: getSensors(), fault: state.fault };
+      }
+
+      function renderSvg(container, outputs, auActive) {
+        var W = 560;
+        var H = 265;
+        var railLeft = 30;
+        var railRight = 530;
+        var railW = railRight - railLeft;
+
+        function mapX(normX) { return railLeft + normX * railW; }
+
+        var sensors = getSensors();
+        var wx = mapX(state.x);
+        var x2 = mapX(POS_S2);
+        var x3 = mapX(POS_S3);
+        var x4 = mapX(POS_S4);
+        var x5 = mapX(POS_S5);
+
+        var svgHtml =
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;background:#f8fafc;border-radius:6px;">' +
+          // Titre zone PO
+          '<text x="14" y="18" font-size="11" font-weight="700" fill="#475569">VUE PARTIE OPÉRATIVE — WAGONNET SUR RAIL</text>' +
+          (auActive ? '<rect x="385" y="5" width="162" height="20" rx="4" fill="#dc2626"/><text x="466" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">PUISSANCE COUPÉE (AU)</text>' : '') +
+
+          // Butées gauche et droite
+          '<rect x="' + (railLeft - 8) + '" y="68" width="10" height="40" rx="2" fill="#475569"/>' +
+          '<rect x="' + (railRight - 2) + '" y="68" width="10" height="40" rx="2" fill="#475569"/>' +
+
+          // Rail horizontal
+          '<rect x="' + railLeft + '" y="102" width="' + railW + '" height="8" rx="2" fill="#64748b"/>' +
+          '<line x1="' + railLeft + '" y1="104" x2="' + railRight + '" y2="104" stroke="#cbd5e1" stroke-width="2"/>' +
+
+          // Lignes verticales d'alignement vers le graphique de cycle
+          '<line x1="' + x2 + '" y1="110" x2="' + x2 + '" y2="245" stroke="#cbd5e1" stroke-dasharray="3,3"/>' +
+          '<line x1="' + x3 + '" y1="110" x2="' + x3 + '" y2="245" stroke="#cbd5e1" stroke-dasharray="3,3"/>' +
+          '<line x1="' + x4 + '" y1="110" x2="' + x4 + '" y2="245" stroke="#cbd5e1" stroke-dasharray="3,3"/>' +
+          '<line x1="' + x5 + '" y1="110" x2="' + x5 + '" y2="245" stroke="#cbd5e1" stroke-dasharray="3,3"/>' +
+
+          // Capteurs fin de course S2, S3, S4, S5
+          renderSensor(x2, 'S2', sensors.S2) +
+          renderSensor(x3, 'S3', sensors.S3) +
+          renderSensor(x4, 'S4', sensors.S4) +
+          renderSensor(x5, 'S5', sensors.S5) +
+
+          // Wagonnet mobile (centré sur wx)
+          '<g transform="translate(' + wx.toFixed(1) + ', 0)">' +
+          '<rect x="-26" y="54" width="52" height="34" rx="5" fill="' + (state.fault ? '#ef4444' : '#2563eb') + '" stroke="#0f172a" stroke-width="2"/>' +
+          '<rect x="-18" y="60" width="36" height="10" rx="2" fill="rgba(255,255,255,0.28)"/>' +
+          // Flèche sens de déplacement sur le wagonnet
+          (state.movingDir === 1 ? '<polygon points="-6,76 8,76 8,72 16,79 8,86 8,82 -6,82" fill="#fef08a"/>' : '') +
+          (state.movingDir === -1 ? '<polygon points="6,76 -8,76 -8,72 -16,79 -8,86 -8,82 6,82" fill="#fef08a"/>' : '') +
+          // Doigt came centrale pour les capteurs
+          '<polygon points="-4,88 4,88 0,101" fill="#0f172a"/>' +
+          // Deux roues
+          '<circle cx="-15" cy="94" r="7" fill="#334155" stroke="#0f172a" stroke-width="2"/>' +
+          '<circle cx="-15" cy="94" r="2.5" fill="#cbd5e1"/>' +
+          '<circle cx="15" cy="94" r="7" fill="#334155" stroke="#0f172a" stroke-width="2"/>' +
+          '<circle cx="15" cy="94" r="2.5" fill="#cbd5e1"/>' +
+          '</g>' +
+
+          // Séparateur & Graphique de cycle aligné (S2 -> S4 -> S3 -> S5 -> S2)
+          '<line x1="14" y1="148" x2="546" y2="148" stroke="#e2e8f0" stroke-width="1.5"/>' +
+          '<text x="14" y="164" font-size="11" font-weight="700" fill="#475569">CYCLE ATTENDU (ALIGNÉ SUR LES CAPTEURS)</text>' +
+
+          // Étape 1 : S2 -> S4
+          renderCycleArrow(x2, x4, 180, '1. DROITE → S4', '#1d4ed8') +
+          // Étape 2 : S4 -> S3
+          renderCycleArrow(x4, x3, 200, '2. GAUCHE → S3', '#0f766e') +
+          // Étape 3 : S3 -> S5
+          renderCycleArrow(x3, x5, 220, '3. DROITE → S5', '#1d4ed8') +
+          // Étape 4 : S5 -> S2
+          renderCycleArrow(x5, x2, 240, '4. GAUCHE → S2', '#0f766e') +
+          '</svg>';
+
+        container.innerHTML = svgHtml;
+      }
+
+      function renderSensor(cx, label, active) {
+        return (
+          '<g>' +
+          '<rect x="' + (cx - 14) + '" y="112" width="28" height="24" rx="4" fill="' + (active ? '#dcfce7' : '#ffffff') + '" stroke="' + (active ? '#15803d' : '#64748b') + '" stroke-width="1.8"/>' +
+          '<circle cx="' + cx + '" cy="108" r="3.5" fill="' + (active ? '#16a34a' : '#94a3b8') + '"/>' +
+          '<text x="' + cx + '" y="128" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="' + (active ? '#15803d' : '#334155') + '">' + label + '</text>' +
+          '</g>'
+        );
+      }
+
+      function renderCycleArrow(xStart, xEnd, y, label, color) {
+        var dir = xEnd > xStart ? 1 : -1;
+        var tipX = xEnd;
+        var backX = xEnd - dir * 8;
+        var midX = (xStart + xEnd) / 2;
+        return (
+          '<g>' +
+          '<circle cx="' + xStart + '" cy="' + y + '" r="3" fill="' + color + '"/>' +
+          '<line x1="' + xStart + '" y1="' + y + '" x2="' + backX + '" y2="' + y + '" stroke="' + color + '" stroke-width="2"/>' +
+          '<polygon points="' + tipX + ',' + y + ' ' + backX + ',' + (y - 4) + ' ' + backX + ',' + (y + 4) + '" fill="' + color + '"/>' +
+          '<text x="' + midX + '" y="' + (y - 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + color + '">' + label + '</text>' +
+          '</g>'
+        );
+      }
+
+      return {
+        reset: reset,
+        step: step,
+        getSensors: getSensors,
+        renderSvg: renderSvg,
+        renderControls: function () { return ''; }
+      };
+    }
+  };
+
+  global.GRAFCET_EXERCISES = global.GRAFCET_EXERCISES || [];
+  global.GRAFCET_EXERCISES.push(ex01);
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* --- */
+
+// Shell principal de l'application Atelier GRAFCET (CEI 60848)
+// 100% autonome, sans dépendance externe, compatible Moodle CSP
+(function (global) {
+  'use strict';
+
+  function App() {
+    this.exercises = global.GRAFCET_EXERCISES || [];
+    this.currentExercise = null;
+    this.po = null;
+    this.doc = null;
+    this.engine = null;
+    this.editor = null;
+
+    // État de simulation
+    this.running = false;
+    this.speed = 1;
+    this.manualMode = false;
+    this.manualOutputs = {};
+    this.pupitre = { DCY: false, AT: false, AU: false };
+    this.lastFault = null;
+    this._renderedFault = '__INIT__';
+    this.logs = [];
+    this.rafId = null;
+    this.lastTimestamp = 0;
+
+    // Identité étudiant (hash SHA-256 uniquement en mémoire)
+    this.userHash = global.GrafcetCrypto.loadSessionHash();
+
+    // UI state
+    this.activeSubTab = 'enonce';
+    this.mobileTab = 'po';
+    document.body.setAttribute('data-mobile-tab', 'po');
+
+    this._buildLayout();
+
+    // Sélection initiale (paramètre URL ?ex=... ou premier exercice)
+    var initialId = this._getRequestedExerciseId();
+    var found = this.exercises.find(function (e) { return e.id === initialId || e.number === initialId; });
+    this.loadExercise(found || this.exercises[0]);
+  }
+
+  App.prototype._getRequestedExerciseId = function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      return params.get('ex') || '';
+    } catch (e) { return ''; }
+  };
+
+  App.prototype._buildLayout = function () {
+    var self = this;
+    var root = document.getElementById('app');
+    root.innerHTML = '';
+
+    // 1. Header
+    var header = document.createElement('header');
+    header.className = 'app-header';
+
+    var brand = document.createElement('div');
+    brand.className = 'app-brand';
+    brand.innerHTML =
+      '<span>' + ((global.GRAFCET_CONFIG && global.GRAFCET_CONFIG.APP_TITLE) || 'Atelier GRAFCET') + '</span>' +
+      '<span class="app-badge">CEI 60848</span>';
+    header.appendChild(brand);
+
+    var hActions = document.createElement('div');
+    hActions.className = 'app-header-actions';
+
+    if (this.exercises.length > 1) {
+      var sel = document.createElement('select');
+      sel.className = 'app-ex-select';
+      sel.id = 'ex-selector';
+      this.exercises.forEach(function (ex) {
+        var opt = document.createElement('option');
+        opt.value = ex.id;
+        opt.textContent = 'Ex. ' + ex.number + ' — ' + ex.title;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('change', function () {
+        var chosen = self.exercises.find(function (e) { return e.id === sel.value; });
+        if (chosen) self.loadExercise(chosen);
+      });
+      hActions.appendChild(sel);
+    } else if (this.exercises.length === 1) {
+      var exTitle = document.createElement('span');
+      exTitle.style.fontWeight = '700';
+      exTitle.textContent = 'Ex. ' + this.exercises[0].number + ' — ' + this.exercises[0].title;
+      hActions.appendChild(exTitle);
+    }
+
+    function mkHeaderBtn(text, onClick) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'g7-btn g7-btn-header g7-btn-sm';
+      b.textContent = text;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    hActions.appendChild(mkHeaderBtn('Nouveau', function () { self.newDocument(); }));
+    hActions.appendChild(mkHeaderBtn('Ouvrir .g7', function () { self.triggerOpenFile(); }));
+    hActions.appendChild(mkHeaderBtn('Enregistrer .g7', function () { self.exportFile(); }));
+    header.appendChild(hActions);
+    root.appendChild(header);
+
+    // Input file caché pour ouvrir .g7
+    this.fileInput = document.createElement('input');
+    this.fileInput.type = 'file';
+    this.fileInput.accept = '.g7,.json';
+    this.fileInput.style.display = 'none';
+    this.fileInput.addEventListener('change', function (ev) { self.handleOpenFile(ev); });
+    root.appendChild(this.fileInput);
+
+    // 2. Barre de simulation
+    var simBar = document.createElement('div');
+    simBar.className = 'sim-bar';
+
+    var gLeft = document.createElement('div');
+    gLeft.className = 'sim-group';
+
+    this.btnPlay = document.createElement('button');
+    this.btnPlay.type = 'button';
+    this.btnPlay.className = 'g7-btn g7-btn-success';
+    this.btnPlay.textContent = '▶ Démarrer simulation';
+    this.btnPlay.addEventListener('click', function () { self.toggleRun(); });
+
+    this.btnStep = document.createElement('button');
+    this.btnStep.type = 'button';
+    this.btnStep.className = 'g7-btn';
+    this.btnStep.textContent = '⏭ Pas à pas';
+    this.btnStep.addEventListener('click', function () { self.singleStep(); });
+
+    var btnResetG7 = document.createElement('button');
+    btnResetG7.type = 'button';
+    btnResetG7.className = 'g7-btn';
+    btnResetG7.textContent = '↺ Reset GRAFCET';
+    btnResetG7.addEventListener('click', function () { self.resetGrafcet(); });
+
+    var btnResetPO = document.createElement('button');
+    btnResetPO.type = 'button';
+    btnResetPO.className = 'g7-btn';
+    btnResetPO.textContent = '↺ Reset PO';
+    btnResetPO.addEventListener('click', function () { self.resetPO(); });
+
+    gLeft.appendChild(this.btnPlay);
+    gLeft.appendChild(this.btnStep);
+    gLeft.appendChild(btnResetG7);
+    gLeft.appendChild(btnResetPO);
+
+    var gRight = document.createElement('div');
+    gRight.className = 'sim-group';
+
+    var spdLabel = document.createElement('span');
+    spdLabel.style.fontSize = '12px';
+    spdLabel.style.fontWeight = '700';
+    spdLabel.textContent = 'Vitesse :';
+    gRight.appendChild(spdLabel);
+
+    this.speedSelect = document.createElement('select');
+    this.speedSelect.className = 'g7-btn g7-btn-sm';
+    [0.25, 1, 2, 5].forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = String(v);
+      o.textContent = v + 'x';
+      if (v === 1) o.selected = true;
+      self.speedSelect.appendChild(o);
+    });
+    this.speedSelect.addEventListener('change', function () {
+      self.speed = parseFloat(self.speedSelect.value) || 1;
+    });
+    gRight.appendChild(this.speedSelect);
+
+    this.statusPill = document.createElement('span');
+    this.statusPill.className = 'sim-status-pill';
+    this.statusPill.textContent = 'ARRÊT';
+    gRight.appendChild(this.statusPill);
+
+    simBar.appendChild(gLeft);
+    simBar.appendChild(gRight);
+    root.appendChild(simBar);
+
+    // 3. Onglets mobiles / écrans étroits (Énoncé & PO fusionnés + Éditeur GRAFCET)
+    var mTabs = document.createElement('div');
+    mTabs.className = 'mobile-tabs';
+    [
+      { id: 'po', label: 'Énoncé & Partie Opérative' },
+      { id: 'grafcet', label: 'Éditeur GRAFCET' }
+    ].forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mobile-tab-btn' + (t.id === 'po' ? ' is-active' : '');
+      b.textContent = t.label;
+      b.setAttribute('data-mtab', t.id);
+      b.addEventListener('click', function () {
+        self.mobileTab = t.id;
+        document.body.setAttribute('data-mobile-tab', t.id);
+        mTabs.querySelectorAll('.mobile-tab-btn').forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mtab') === t.id);
+        });
+      });
+      mTabs.appendChild(b);
+    });
+    root.appendChild(mTabs);
+
+    // 4. Workspace 50/50
+    var ws = document.createElement('main');
+    ws.className = 'workspace';
+
+    // Colonne gauche : Énoncé/E/S/Journal AU-DESSUS de la Partie Opérative
+    var colLeft = document.createElement('div');
+    colLeft.className = 'col-left';
+
+    // Carte Infos (Énoncé / Table E/S / Journal) — placée en haut pour une lecture naturelle
+    var infoCard = document.createElement('section');
+    infoCard.className = 'card col-info';
+    this.subTabsBar = document.createElement('div');
+    this.subTabsBar.className = 'sub-tabs';
+    [
+      { id: 'enonce', label: 'Énoncé' },
+      { id: 'io', label: 'Table E/S (CEI 61131-3)' },
+      { id: 'log', label: 'Journal' }
+    ].forEach(function (st) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sub-tab-btn' + (st.id === 'enonce' ? ' is-active' : '');
+      b.textContent = st.label;
+      b.setAttribute('data-stab', st.id);
+      b.addEventListener('click', function () {
+        self.activeSubTab = st.id;
+        self._renderSubTab();
+      });
+      self.subTabsBar.appendChild(b);
+    });
+    infoCard.appendChild(this.subTabsBar);
+
+    this.subTabBody = document.createElement('div');
+    this.subTabBody.className = 'card-body';
+    infoCard.appendChild(this.subTabBody);
+
+    colLeft.appendChild(infoCard);
+
+    // Carte PO (placée juste sous l'énoncé)
+    var poCard = document.createElement('section');
+    poCard.className = 'card col-po';
+    this.poHeader = document.createElement('div');
+    this.poHeader.className = 'card-header';
+    poCard.appendChild(this.poHeader);
+
+    this.poSvgWrap = document.createElement('div');
+    this.poSvgWrap.className = 'card-body';
+    poCard.appendChild(this.poSvgWrap);
+
+    this.poControlsWrap = document.createElement('div');
+    poCard.appendChild(this.poControlsWrap);
+
+    this.poAlertWrap = document.createElement('div');
+    poCard.appendChild(this.poAlertWrap);
+
+    // Pupitre standardisé DCY / AT / AU / Test Manuel
+    var pupitre = document.createElement('div');
+    pupitre.className = 'pupitre';
+
+    this.btnDcy = document.createElement('button');
+    this.btnDcy.type = 'button';
+    this.btnDcy.className = 'pupitre-btn btn-dcy';
+    this.btnDcy.textContent = 'DCY';
+    this.btnDcy.title = 'Départ cycle (%IX0.0) — Maintenir ou cliquer';
+    this._bindMomentaryButton(this.btnDcy, 'DCY');
+
+    this.btnAt = document.createElement('button');
+    this.btnAt.type = 'button';
+    this.btnAt.className = 'pupitre-btn btn-at';
+    this.btnAt.textContent = 'AT';
+    this.btnAt.title = 'Arrêt';
+    this._bindMomentaryButton(this.btnAt, 'AT');
+
+    this.btnAu = document.createElement('button');
+    this.btnAu.type = 'button';
+    this.btnAu.className = 'pupitre-btn btn-au';
+    this.btnAu.textContent = 'AU (Arrêt Urgence)';
+    this.btnAu.addEventListener('click', function () {
+      self.pupitre.AU = !self.pupitre.AU;
+      self.btnAu.classList.toggle('is-latched', self.pupitre.AU);
+      if (self.pupitre.AU) {
+        self.manualOutputs = {};
+        self._renderManualBar();
+      }
+      self.log(self.pupitre.AU ? 'ARRÊT D\'URGENCE enclenché : puissance coupée sur la PO.' : 'Arrêt d\'urgence réarmé.', self.pupitre.AU);
+      self._updateStatusPill();
+      self._renderPO();
+    });
+
+    var manLabel = document.createElement('label');
+    manLabel.className = 'manual-toggle';
+    this.manualCheck = document.createElement('input');
+    this.manualCheck.type = 'checkbox';
+    this.manualCheck.addEventListener('change', function () {
+      self.manualMode = self.manualCheck.checked;
+      self.manualOutputs = {};
+      if (self.manualMode && self.running) self.pause();
+      self._renderManualBar();
+      self.log(self.manualMode ? 'Mode Test Manuel activé (forçage direct des actionneurs).' : 'Retour en mode Automatique (GRAFCET).', false);
+    });
+    manLabel.appendChild(this.manualCheck);
+    manLabel.appendChild(document.createTextNode('Test Manuel'));
+
+    pupitre.appendChild(this.btnDcy);
+    pupitre.appendChild(this.btnAt);
+    pupitre.appendChild(this.btnAu);
+    pupitre.appendChild(manLabel);
+    poCard.appendChild(pupitre);
+
+    this.manualBarWrap = document.createElement('div');
+    poCard.appendChild(this.manualBarWrap);
+
+    colLeft.appendChild(poCard);
+
+    // Colonne droite : Éditeur GRAFCET
+    var colRight = document.createElement('section');
+    colRight.className = 'card col-editor';
+    var edHeader = document.createElement('div');
+    edHeader.className = 'card-header';
+    edHeader.innerHTML = '<span>Éditeur GRAFCET structuré (CEI 60848)</span><span class="g7-muted" id="autosave-hint">Sauvegarde auto active</span>';
+    colRight.appendChild(edHeader);
+
+    this.editorWrap = document.createElement('div');
+    colRight.appendChild(this.editorWrap);
+
+    ws.appendChild(colLeft);
+    ws.appendChild(colRight);
+    root.appendChild(ws);
+
+    // Conteneur modales
+    this.modalRoot = document.createElement('div');
+    root.appendChild(this.modalRoot);
+  };
+
+  App.prototype._bindMomentaryButton = function (btn, key) {
+    var self = this;
+    function press(ev) {
+      ev.preventDefault();
+      self.pupitre[key] = true;
+      btn.classList.add('is-pressed');
+    }
+    function release() {
+      self.pupitre[key] = false;
+      btn.classList.remove('is-pressed');
+    }
+    btn.addEventListener('mousedown', press);
+    btn.addEventListener('touchstart', press, { passive: false });
+    window.addEventListener('mouseup', release);
+    window.addEventListener('touchend', release);
+  };
+
+  App.prototype.loadExercise = function (exercise) {
+    if (!exercise) return;
+    this.pause();
+    this.currentExercise = exercise;
+    this.po = exercise.createPO();
+    this.manualMode = false;
+    this.manualCheck.checked = false;
+    this.manualOutputs = {};
+    this.pupitre = { DCY: false, AT: false, AU: false };
+    this.btnAu.classList.remove('is-latched');
+    this.lastFault = null;
+    this._renderedFault = '__INIT__';
+    this.logs = [];
+
+    // Charger depuis localStorage ou créer un document vierge (JAMAIS de solution pré-remplie)
+    var saved = global.GrafcetCrypto.loadLocal(exercise.id);
+    if (saved && saved.exerciseId === exercise.id && saved.grafcets) {
+      this.doc = saved;
+    } else {
+      this.doc = global.createEmptyGrafcetDocument(exercise.id);
+      if (this.userHash) {
+        this.doc.meta.hash_auteur = this.userHash;
+      }
+    }
+
+    this.engine = new global.GrafcetEngine(this.doc);
+
+    var self = this;
+    this.editor = new global.GrafcetEditor({
+      container: this.editorWrap,
+      exercise: exercise,
+      doc: this.doc,
+      onChange: function (updatedDoc) {
+        global.GrafcetCrypto.saveLocal(exercise.id, updatedDoc);
+        if (!self.running) {
+          self.engine.loadDocument(updatedDoc);
+          self.editor.setLiveState(self.engine.activeSteps, self.engine.stepTimers);
+        }
+      }
+    });
+    this.editor.setLiveState(this.engine.activeSteps, this.engine.stepTimers);
+
+    this.poHeader.innerHTML =
+      '<span>Ex. ' + exercise.number + ' — ' + exercise.title + '</span>' +
+      '<span class="g7-muted">' + exercise.level + '</span>';
+
+    this._renderManualBar();
+    this._mountPOControls();
+    this._renderPO();
+    this._renderSubTab();
+    this._updateStatusPill();
+
+    // QCM préalable bloquant : verrouille UNIQUEMENT l'éditeur GRAFCET (à droite)
+    // afin que l'étudiant puisse librement consulter l'énoncé, la PO et tester en manuel avant de répondre.
+    if (!this.doc.meta || !this.doc.meta.qcmPassed) {
+      this._renderInlineQcm();
+    } else {
+      this._updateSimButtonsLock(false);
+    }
+  };
+
+  App.prototype._updateSimButtonsLock = function (locked) {
+    this.btnPlay.disabled = !!locked;
+    this.btnStep.disabled = !!locked;
+  };
+
+  App.prototype._renderInlineQcm = function () {
+    var self = this;
+    var ex = this.currentExercise;
+    if (!ex.qcm || ex.qcm.length === 0) {
+      this._updateSimButtonsLock(false);
+      return;
+    }
+
+    this._updateSimButtonsLock(true);
+    this.editorWrap.innerHTML = '';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'card-body';
+
+    var intro = document.createElement('div');
+    intro.style.marginBottom = '12px';
+    intro.style.padding = '10px 12px';
+    intro.style.background = '#eff6ff';
+    intro.style.border = '1px solid #bfdbfe';
+    intro.style.borderRadius = '6px';
+    intro.innerHTML =
+      '<strong>Questions préalables requises pour déverrouiller l\'éditeur GRAFCET</strong><br>' +
+      '<span style="font-size:12.5px;color:#334155">Vous pouvez consulter l\'énoncé, la table E/S et tester la Partie Opérative en mode <em>Test Manuel</em> à gauche avant de répondre.</span>';
+    wrap.appendChild(intro);
+
+    var feedbackEls = [];
+    ex.qcm.forEach(function (q, qIdx) {
+      var item = document.createElement('div');
+      item.className = 'qcm-item';
+      var qTitle = document.createElement('div');
+      qTitle.className = 'qcm-q';
+      qTitle.textContent = q.question;
+      item.appendChild(qTitle);
+
+      q.options.forEach(function (optText, oIdx) {
+        var lbl = document.createElement('label');
+        lbl.className = 'qcm-opt';
+        var rad = document.createElement('input');
+        rad.type = 'radio';
+        rad.name = 'qcm_q_' + qIdx;
+        rad.value = String(oIdx);
+        lbl.appendChild(rad);
+        lbl.appendChild(document.createTextNode(optText));
+        item.appendChild(lbl);
+      });
+
+      var fb = document.createElement('div');
+      fb.style.display = 'none';
+      item.appendChild(fb);
+      feedbackEls.push(fb);
+      wrap.appendChild(item);
+    });
+
+    var validateBtn = document.createElement('button');
+    validateBtn.type = 'button';
+    validateBtn.className = 'g7-btn g7-btn-primary';
+    validateBtn.textContent = 'Valider mes réponses';
+    validateBtn.addEventListener('click', function () {
+      self.doc.meta = self.doc.meta || {};
+      self.doc.meta.qcmAttempts = (self.doc.meta.qcmAttempts || 0) + 1;
+      var allGood = true;
+
+      ex.qcm.forEach(function (q, qIdx) {
+        var checked = wrap.querySelector('input[name="qcm_q_' + qIdx + '"]:checked');
+        var fb = feedbackEls[qIdx];
+        fb.style.display = 'block';
+        if (!checked) {
+          allGood = false;
+          fb.className = 'qcm-feedback is-err';
+          fb.textContent = 'Veuillez sélectionner une réponse.';
+        } else if (parseInt(checked.value, 10) === q.correctIndex) {
+          fb.className = 'qcm-feedback is-ok';
+          fb.textContent = 'Correct ! ' + (q.explanation || '');
+        } else {
+          allGood = false;
+          fb.className = 'qcm-feedback is-err';
+          fb.textContent = 'Incorrect. Indice : ' + (q.explanation || 'Relisez le fonctionnement du système.');
+        }
+      });
+
+      if (allGood) {
+        self.doc.meta.qcmPassed = true;
+        global.GrafcetCrypto.saveLocal(ex.id, self.doc);
+        validateBtn.textContent = 'Accéder à l\'éditeur GRAFCET →';
+        validateBtn.className = 'g7-btn g7-btn-success';
+        validateBtn.onclick = function () {
+          self._updateSimButtonsLock(false);
+          self.editor.render();
+          self.editor.setLiveState(self.engine.activeSteps, self.engine.stepTimers);
+        };
+      } else {
+        global.GrafcetCrypto.saveLocal(ex.id, self.doc);
+      }
+    });
+
+    wrap.appendChild(validateBtn);
+    this.editorWrap.appendChild(wrap);
+  };
+
+  App.prototype._renderManualBar = function () {
+    var self = this;
+    this.manualBarWrap.innerHTML = '';
+    if (!this.manualMode) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'manual-bar';
+    var lbl = document.createElement('strong');
+    lbl.style.fontSize = '12px';
+    lbl.textContent = 'Forçage manuel actionneurs : ';
+    bar.appendChild(lbl);
+
+    var outputs = (this.currentExercise.io && this.currentExercise.io.outputs) || [];
+    outputs.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'manual-out-btn' + (self.manualOutputs[o.name] ? ' is-on' : '');
+      b.textContent = o.name;
+      b.addEventListener('click', function () {
+        self.manualOutputs[o.name] = !self.manualOutputs[o.name];
+        b.classList.toggle('is-on', !!self.manualOutputs[o.name]);
+        if (!self.running) self.startManualTicker();
+      });
+      bar.appendChild(b);
+    });
+    this.manualBarWrap.appendChild(bar);
+  };
+
+  App.prototype.startManualTicker = function () {
+    if (this.rafId) return;
+    var self = this;
+    this.lastTimestamp = performance.now();
+    function tick(now) {
+      if (!self.manualMode) {
+        self.rafId = null;
+        return;
+      }
+      var dt = Math.min(0.05, (now - self.lastTimestamp) / 1000) * self.speed;
+      self.lastTimestamp = now;
+      var res = self.po.step(self.manualOutputs, dt, self.pupitre.AU);
+      self._handleFault(res.fault);
+      self._renderPO();
+      if (self.activeSubTab === 'io') self._renderSubTab();
+      self.rafId = requestAnimationFrame(tick);
+    }
+    this.rafId = requestAnimationFrame(tick);
+  };
+
+  App.prototype._getInputsSnapshot = function () {
+    var sensors = this.po.getSensors();
+    var all = {};
+    Object.keys(sensors).forEach(function (k) { all[k] = !!sensors[k]; });
+    all.DCY = !!this.pupitre.DCY;
+    all.AT = !!this.pupitre.AT;
+    all.AU = !!this.pupitre.AU;
+    return all;
+  };
+
+  App.prototype._tickSimulation = function (dtSeconds) {
+    var inputs = this._getInputsSnapshot();
+    var res = this.engine.step(inputs, dtSeconds);
+
+    if (res.events && res.events.length > 0) {
+      for (var i = 0; i < res.events.length; i++) {
+        this.log(res.events[i], res.events[i].indexOf('ERREUR') === 0);
+      }
+    }
+    if (res.instabilityError) {
+      this.pause();
+      this._handleFault(res.instabilityError);
+      return;
+    }
+
+    var poRes = this.po.step(res.outputs, dtSeconds, this.pupitre.AU);
+    this._handleFault(poRes.fault);
+
+    this.editor.setLiveState(res.activeSteps, this.engine.stepTimers, this.engine.vars);
+    this._renderPO();
+    if (this.activeSubTab === 'io') this._renderSubTab();
+  };
+
+  App.prototype.toggleRun = function () {
+    if (this.running) this.pause();
+    else this.play();
+  };
+
+  App.prototype.play = function () {
+    if (this.manualMode) {
+      this.manualMode = false;
+      this.manualCheck.checked = false;
+      this._renderManualBar();
+    }
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.running = true;
+    this.btnPlay.textContent = '⏸ Pause';
+    this.btnPlay.className = 'g7-btn g7-btn-warn';
+    this._updateStatusPill();
+
+    var self = this;
+    this.lastTimestamp = performance.now();
+    function loop(now) {
+      if (!self.running) return;
+      var dt = Math.min(0.05, (now - self.lastTimestamp) / 1000) * self.speed;
+      self.lastTimestamp = now;
+      self._tickSimulation(dt);
+      self.rafId = requestAnimationFrame(loop);
+    }
+    this.rafId = requestAnimationFrame(loop);
+  };
+
+  App.prototype.pause = function () {
+    this.running = false;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.btnPlay.textContent = '▶ Démarrer simulation';
+    this.btnPlay.className = 'g7-btn g7-btn-success';
+    this._updateStatusPill();
+  };
+
+  App.prototype.singleStep = function () {
+    this.pause();
+    this._tickSimulation(0.05 * this.speed);
+  };
+
+  App.prototype.resetGrafcet = function () {
+    this.pause();
+    this.engine.loadDocument(this.doc);
+    this.editor.setLiveState(this.engine.activeSteps, this.engine.stepTimers);
+    this.log('GRAFCET réinitialisé à sa situation initiale.', false);
+    this._renderPO();
+    if (this.activeSubTab === 'io') this._renderSubTab();
+  };
+
+  App.prototype._mountPOControls = function () {
+    var self = this;
+    this.poControlsWrap.innerHTML = '';
+    if (this.po && typeof this.po.mountControls === 'function') {
+      this.po.mountControls(this.poControlsWrap, function () {
+        self._renderPO();
+        if (self.activeSubTab === 'io') self._renderSubTab();
+      });
+    }
+  };
+
+  App.prototype.resetPO = function () {
+    if (this.manualMode && this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.po.reset();
+    this.lastFault = null;
+    this.manualOutputs = {};
+    this.pupitre.AU = false;
+    this.btnAu.classList.remove('is-latched');
+    this._renderManualBar();
+    this._mountPOControls();
+    this._renderPO();
+    this._updateStatusPill();
+    this.log('Partie Opérative réinitialisée (et AU réarmé).', false);
+    if (this.activeSubTab === 'io') this._renderSubTab();
+  };
+
+  App.prototype._handleFault = function (fault) {
+    if (fault && fault !== this.lastFault) {
+      this.lastFault = fault;
+      this.log('ANOMALIE PO : ' + fault, true);
+      this._updateStatusPill();
+    } else if (!fault && this.lastFault) {
+      this.lastFault = null;
+      this._updateStatusPill();
+    }
+  };
+
+  App.prototype._renderPO = function () {
+    var activeOut = this.manualMode ? this.manualOutputs : (this.engine ? this.engine.outputs : {});
+    var extra = {
+      activeSteps: this.engine ? this.engine.activeSteps : {},
+      stepTimers: this.engine ? this.engine.stepTimers : {},
+      vars: this.engine ? this.engine.vars : {}
+    };
+    this.po.renderSvg(this.poSvgWrap, activeOut, this.pupitre.AU, extra);
+
+    // Ne reconstruire le bandeau d'alerte que si l'état d'erreur a changé
+    // (évite de détruire le bouton "Réinitialiser PO" 60 fois par seconde pendant un clic !)
+    if (this.lastFault !== this._renderedFault) {
+      this._renderedFault = this.lastFault;
+      this.poAlertWrap.innerHTML = '';
+      if (this.lastFault) {
+        var self = this;
+        var al = document.createElement('div');
+        al.className = 'po-alert';
+        al.innerHTML = '<span>⚠ ' + this.lastFault + '</span>';
+        var clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'g7-btn g7-btn-sm';
+        clr.textContent = 'Réinitialiser PO';
+        clr.addEventListener('click', function () { self.resetPO(); });
+        al.appendChild(clr);
+        this.poAlertWrap.appendChild(al);
+      }
+    }
+  };
+
+  App.prototype._updateStatusPill = function () {
+    if (this.pupitre.AU) {
+      this.statusPill.textContent = 'ARRÊT D\'URGENCE';
+      this.statusPill.className = 'sim-status-pill is-au';
+    } else if (this.lastFault) {
+      this.statusPill.textContent = 'ANOMALIE';
+      this.statusPill.className = 'sim-status-pill is-error';
+    } else if (this.running) {
+      this.statusPill.textContent = 'EN COURS (' + this.speed + 'x)';
+      this.statusPill.className = 'sim-status-pill is-running';
+    } else {
+      this.statusPill.textContent = this.manualMode ? 'TEST MANUEL' : 'ARRÊT';
+      this.statusPill.className = 'sim-status-pill';
+    }
+  };
+
+  App.prototype._renderSubTab = function () {
+    var self = this;
+    this.subTabsBar.querySelectorAll('.sub-tab-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-stab') === self.activeSubTab);
+    });
+
+    if (this.activeSubTab === 'enonce') {
+      this.subTabBody.innerHTML = this.currentExercise.statementHtml;
+    } else if (this.activeSubTab === 'io') {
+      var inputs = this._getInputsSnapshot();
+      var outputs = this.manualMode ? this.manualOutputs : (this.engine ? this.engine.outputs : {});
+      var html = '<table class="io-table"><thead><tr><th>État</th><th>Mnémonique</th><th>Type</th><th>Adresse</th><th>Rôle</th></tr></thead><tbody>';
+      this.currentExercise.io.inputs.forEach(function (i) {
+        html += '<tr><td><span class="io-led' + (inputs[i.name] ? ' is-on' : '') + '"></span></td><td class="io-code">' + i.name + '</td><td>' + i.type + '</td><td class="io-code">' + i.address + '</td><td>' + i.role + '</td></tr>';
+      });
+      this.currentExercise.io.outputs.forEach(function (o) {
+        html += '<tr><td><span class="io-led' + (outputs[o.name] ? ' is-on' : '') + '"></span></td><td class="io-code">' + o.name + '</td><td>' + o.type + '</td><td class="io-code">' + o.address + '</td><td>' + o.role + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      this.subTabBody.innerHTML = html;
+    } else if (this.activeSubTab === 'log') {
+      var wrap = document.createElement('div');
+      wrap.className = 'event-log';
+      if (this.logs.length === 0) {
+        wrap.innerHTML = '<span class="g7-muted">Aucun événement pour le moment.</span>';
+      } else {
+        this.logs.slice(-60).reverse().forEach(function (entry) {
+          var div = document.createElement('div');
+          div.className = 'log-line' + (entry.isErr ? ' is-err' : '');
+          div.textContent = '[' + entry.time + '] ' + entry.msg;
+          wrap.appendChild(div);
+        });
+      }
+      this.subTabBody.innerHTML = '';
+      this.subTabBody.appendChild(wrap);
+    }
+  };
+
+  App.prototype.log = function (msg, isErr) {
+    var d = new Date();
+    var ts = d.toTimeString().slice(0, 8);
+    this.logs.push({ time: ts, msg: msg, isErr: !!isErr });
+    if (this.activeSubTab === 'log') this._renderSubTab();
+  };
+
+  // --- Fichiers .g7 et identification SHA-256 ---
+  App.prototype.newDocument = function () {
+    if (!confirm('Créer un nouveau GRAFCET vierge pour cet exercice ?')) return;
+    this.pause();
+    var qcmOk = !!(this.doc && this.doc.meta && this.doc.meta.qcmPassed);
+    var qcmAtt = (this.doc && this.doc.meta && this.doc.meta.qcmAttempts) || 0;
+    this.doc = global.createEmptyGrafcetDocument(this.currentExercise.id);
+    this.doc.meta.qcmPassed = qcmOk;
+    this.doc.meta.qcmAttempts = qcmAtt;
+    if (this.userHash) this.doc.meta.hash_auteur = this.userHash;
+    global.GrafcetCrypto.saveLocal(this.currentExercise.id, this.doc);
+    this.engine.loadDocument(this.doc);
+    this.editor.setDocument(this.doc);
+    this.editor.setLiveState(this.engine.activeSteps, this.engine.stepTimers);
+    this.log('Nouveau GRAFCET vierge créé.', false);
+  };
+
+  App.prototype.triggerOpenFile = function () {
+    this.fileInput.value = '';
+    this.fileInput.click();
+  };
+
+  App.prototype.handleOpenFile = function (ev) {
+    var self = this;
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = global.GrafcetCrypto.decryptDocumentSync(reader.result);
+        if (!parsed || !parsed.grafcets) throw new Error('Format de fichier .g7 invalide.');
+        self.pause();
+        // IMPORTANT : on conserve intact meta.hash_auteur du fichier ouvert !
+        parsed.meta = parsed.meta || {};
+        parsed.meta.qcmPassed = true; // Permet aussi à l'enseignant d'ouvrir directement une correction ou un rendu
+        self.doc = parsed;
+        global.GrafcetCrypto.saveLocal(self.currentExercise.id, self.doc);
+        self.engine.loadDocument(self.doc);
+        self._updateSimButtonsLock(false);
+        self.editor.setDocument(self.doc);
+        self.editor.setLiveState(self.engine.activeSteps, self.engine.stepTimers);
+        self.modalRoot.innerHTML = '';
+        self.log('Fichier chargé : ' + file.name, false);
+      } catch (e) {
+        alert('Impossible d\'ouvrir le fichier : ' + e.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  App.prototype._ensureUserHash = function (callback) {
+    if (this.userHash) {
+      callback(this.userHash);
+      return;
+    }
+    var self = this;
+    this.modalRoot.innerHTML = '';
+    var backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    var box = document.createElement('div');
+    box.className = 'modal-box';
+    box.innerHTML =
+      '<div class="modal-head">Identification étudiant (empreinte anonyme SHA-256)</div>' +
+      '<div class="modal-body">' +
+      '<p style="margin-top:0">Saisissez votre <strong>adresse e-mail universitaire</strong>. Conformément au RGPD, aucune donnée nominative en clair n\'est stockée dans le fichier : seule une empreinte cryptographique SHA-256 est enregistrée.</p>' +
+      '<div style="margin-bottom:8px"><label><strong>Adresse e-mail :</strong><br><input id="id-mail-1" type="email" class="g7-rec-input" style="width:100%" placeholder="prenom.nom@universite.fr"></label></div>' +
+      '<div style="margin-bottom:8px"><label><strong>Confirmation de l\'adresse e-mail :</strong><br><input id="id-mail-2" type="email" class="g7-rec-input" style="width:100%" placeholder="prenom.nom@universite.fr"></label></div>' +
+      '<div id="id-mail-err" class="g7-rec-status is-err"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px">' +
+      '<button type="button" id="id-mail-ok" class="g7-btn g7-btn-primary">Valider et enregistrer</button>' +
+      '<button type="button" id="id-mail-cancel" class="g7-btn">Annuler</button>' +
+      '</div></div>';
+
+    backdrop.appendChild(box);
+    this.modalRoot.appendChild(backdrop);
+
+    box.querySelector('#id-mail-cancel').addEventListener('click', function () {
+      self.modalRoot.innerHTML = '';
+    });
+    box.querySelector('#id-mail-ok').addEventListener('click', function () {
+      var m1 = box.querySelector('#id-mail-1').value;
+      var m2 = box.querySelector('#id-mail-2').value;
+      var errEl = box.querySelector('#id-mail-err');
+      try {
+        var check = global.GrafcetCrypto.validateEmailFormat(m1);
+        if (!check.ok) {
+          errEl.textContent = check.error;
+          return;
+        }
+        if (global.GrafcetCrypto.normalizeEmail(m1) !== global.GrafcetCrypto.normalizeEmail(m2)) {
+          errEl.textContent = 'Les deux adresses e-mail ne correspondent pas.';
+          return;
+        }
+        var hash = global.GrafcetCrypto.hashEmailSync(check.normalized);
+        self.userHash = hash;
+        global.GrafcetCrypto.saveSessionHash(hash);
+        self.modalRoot.innerHTML = '';
+        callback(hash);
+      } catch (e) {
+        errEl.textContent = 'Erreur lors du calcul de l\'empreinte : ' + e.message;
+      }
+    });
+  };
+
+  App.prototype.exportFile = function () {
+    var self = this;
+    this._ensureUserHash(function (userHash) {
+      var sealed = global.GrafcetCrypto.sealDocumentForExportSync(self.doc, userHash);
+      self.doc.meta = sealed.meta;
+      global.GrafcetCrypto.saveLocal(self.currentExercise.id, self.doc);
+
+      var filename = global.GrafcetCrypto.suggestFilename(self.currentExercise.id, userHash);
+      var encryptedStr = global.GrafcetCrypto.encryptDocumentSync(sealed);
+      var blob = new Blob([encryptedStr], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+
+      // Téléchargement direct synchrone (Windows, macOS, Linux, Android, iOS, Moodle)
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Ne révoquer l'URL qu'après 60 secondes (évite l'annulation du téléchargement !)
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+
+      self.log('Fichier chiffré prêt : ' + filename, false);
+
+      // Confirmation avec lien Blob de secours + bouton Copier (utile si ouvert dans un aperçu intégré bloquant les téléchargements)
+      var toast = document.getElementById('g7-save-toast');
+      if (toast) toast.remove();
+      toast = document.createElement('div');
+      toast.id = 'g7-save-toast';
+      toast.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:2000;background:#0f172a;color:#f8fafc;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.25);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-left:4px solid #16a34a;max-width:92vw;';
+      var msg = document.createElement('span');
+      msg.textContent = 'Rendu chiffré : ' + filename;
+      var dlLink = document.createElement('a');
+      dlLink.href = url;
+      dlLink.download = filename;
+      dlLink.textContent = 'Télécharger';
+      dlLink.style.cssText = 'color:#86efac;font-weight:700;text-decoration:underline;cursor:pointer;';
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.textContent = 'Copier le code chiffré';
+      copyBtn.style.cssText = 'background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:4px;padding:3px 8px;font-size:12px;cursor:pointer;';
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(encryptedStr).then(function () {
+            copyBtn.textContent = 'Copié !';
+          });
+        } else {
+          window.prompt('Copiez ce rendu chiffré (Ctrl+C) :', encryptedStr);
+        }
+      });
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = '×';
+      closeBtn.style.cssText = 'background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;padding:0 4px;';
+      closeBtn.addEventListener('click', function () { toast.remove(); });
+      toast.appendChild(msg);
+      toast.appendChild(dlLink);
+      toast.appendChild(copyBtn);
+      toast.appendChild(closeBtn);
+      document.body.appendChild(toast);
+      setTimeout(function () { if (toast && toast.parentNode) toast.remove(); }, 20000);
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    global.grafcetApp = new App();
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+</body>
+</html>
